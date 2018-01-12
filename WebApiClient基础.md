@@ -10,7 +10,7 @@ public interface MyWebApi : IDisposable
     ITask<string> GetUserByAccountAsync(string account);
 }
 
-var myWebApi = HttpApiClient.CreateMyWebApi>();
+var myWebApi = HttpApiClient.Create<MyWebApi>();
 var userStr = await myWebApi.GetUserByAccountAsync("laojiu");
 myWebApi.Dispose();
 ```
