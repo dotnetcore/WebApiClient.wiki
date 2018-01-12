@@ -75,7 +75,9 @@ WebApiClient内置很多特性，包含接口级、方法级、参数级的，�
 举个例子：比如，服务端要求使用x-www-form-urlencoded提交，由于接口设计不合理，目前要求是提交：fieldX= {X}的json文本&fieldY={Y}的json文本 这里{X}和{Y}都是一个多字段的Model，我们对应的接口是这样设计的：
 ```
 [HttpHost("/upload")]
-ITask<bool> UploadAsync([FormField][AliasAs("fieldX")] string xJson, [FormField][AliasAs("fieldY")] string yJson);
+ITask<bool> UploadAsync(
+      [FormField][AliasAs("fieldX")] string xJson,
+      [FormField][AliasAs("fieldY")] string yJson);
 ```
 显然，我们接口参数为string类型的范围太广，没有约束性，我们希望是这样子：
 ```
