@@ -14,7 +14,8 @@ var config = new HttpApiConfig
 var myWebApi = HttpApiClient.Create<MyWebApi>(config);
 ```
 ### 1.2 HttpApiConfig的生命周期
-在实例化HttpApiConfig之后，当不再使用时，使用Dispose释放，对于1.1的例子，如果myWebApi实现了IDisposable接口，调用Dispose方法也会将HttpApiConfig的HttpClient属性也释放。
+在实例化HttpApiConfig之后，当不再使用时，使用Dispose释放。
+对于1.1的例子，如果myWebApi实现了IDisposable接口，调用Dispose方法也会将HttpApiConfig的HttpClient属性也释放。
 对于var myWebApi = HttpApiClient.Create<MyWebApi>()不传入config的，内部将自动创建一个config实例，与myWebApi关联，myWebApi.Dispose时，config实例也被释放。
 
 ## 2.WebApiClient工作流程
@@ -117,7 +118,7 @@ public interface MyApi : IDisposable
 ```
 
 ## 4. DataAnnotations
-在一些场景中，你的模型与服务需要的数据模块可能不是全部吻合，DataAnnotations的功能可以非常方便实现两者的对接：
+在一些场景中，你的模型与服务需要的数据模块可能不是全部吻合，DataAnnotations的功能可以非常方便实现两者的对接，目前DataAnnotations只支持Json序列化和KeyValue序列化，xml序列化不受任何变化。
 ```
 public class UserInfo
 {
