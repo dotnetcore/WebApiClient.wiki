@@ -9,6 +9,7 @@ public interface MyWebApi : IDisposable
     [HttpGet("http://www.mywebapi.com/webapi/user")]
     ITask<string> GetUserByAccountAsync(string account);
 }
+
 var myWebApi = HttpApiClient.CreateMyWebApi>();
 var userStr = await myWebApi.GetUserByAccountAsync("laojiu");
 myWebApi.Dispose();
@@ -48,6 +49,7 @@ public class MyParameters
     public string Account { get; set; }
     public string Password { get; set; }         
 }
+
 // GET /webapi/user?account=laojiu&password=123456
 [HttpGet("/webapi/user")]
 ITask<UserInfo> GetUserAsync(MyParameters parameters);
@@ -121,3 +123,4 @@ IApiParameterable是一个接口，任何实现了此接口的类型，都可以
 * MulitpartText
 * Timeout
 你也可以自己实现更多的类型
+
