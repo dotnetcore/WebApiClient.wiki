@@ -141,4 +141,20 @@ public class UserInfo
 }
 ```
 
+### 5. 了解ITask对象
+### 5.1 await ITask
+await ITask，实际是调用了ITask.GetAwaiter()方法，等于同于ITask.InvokeAsync().GetAwaiter()方法。所以await ITask等同于await ITask.InvokeAsync()
 
+### 5.2 ITask的InvokeAsync方法
+InvokeAsync()返回Task对象，实际是http请求的任务对象。一个ITask实例，可以多次调用InvokeAsync()方法，完成多次一模一样的请求。ITask的很多扩展，是对InvokeAsync方法调用的包装而得到。
+
+### 5.3 ITask的Retry和Handle
+Retry本质上是对ITask的InvokeAsync的包装，实际思想是当符合某种条件时，就多调用一次InvokeAsync方法，达到重试提交请求的目的。
+Handle也是对ITask的InvokeAsync的包装，使用try catch对InvokeAsync方法封装为新的委托，当捕获到符合条件的异常类型时，就返回某种结果。
+```
+var result = await myWebApi.TestAsync()
+    .Retry(3, i => TimeSpan.FromSeconds(i))
+    .WhenCatch<Exception>()
+    .HandleAsDefaultWhenException();
+```
+以上可以解读为，当遇到异常时，再重试请求，累计重试3次还是异常的话，处理为返回null值，期间总共最多请求了4次。
