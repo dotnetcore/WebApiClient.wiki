@@ -24,14 +24,14 @@ public interface MyWebApi : IDisposable
     ITask<string> GetUserByAccountAsync(string account);
 }
 ```
-如果接口的返回内容是xml或json，你希望使用ITask<TResult>这样的强类型TResult模型接收返回值，你需要给接口打上对应的[XmlReturn]或[JsonResult]，实际上还有一个[AutoReturn]，它会根据回复头标识，自动选择不同的转换器转换为TResult类型的结果，默认的，每个接口都使用了[AutoReturn]，除非给接口显示使用了[XmlReturn]或[JsonResult]。如果以上返回的userStr是UserInfo类型的xml或json文本，那么强类型的代码声明如下：
+如果接口的返回内容是xml或json，你希望将它自动映射为强类型的模型，需要给接口打上对应的[XmlReturn]或[JsonResult]。实际上有一个[AutoReturn]，它会根据回复头标识，自动选择不同的转换器转换为TResult类型的结果，默认的，每个接口都使用了[AutoReturn]，除非给接口显性地给方法配置了[XmlReturn]或[JsonResult]。如果以上返回的userStr是UserInfo类型的xml或json文本，那么强类型的代码声明如下：
 ```
 [HttpHost("http://www.mywebapi.com")]
+[AutoReturn] // 可选的
 public interface MyWebApi : IDisposable
 {
     // GET /webapi/user?account=laojiu
-    [HttpGet("/webapi/user")]
-    [AutoReturn] // 这是可选的
+    [HttpGet("/webapi/user")]    
     ITask<UserInfo> GetUserByAccountAsync(string account);
 }
 ```
@@ -66,7 +66,7 @@ ITask<UserInfo> GetUserAsync(MyParameters parameters，DateTime birthDay);
 [HttpGet("/webapi/user")]
 ITask<UserInfo> GetUserAsync(MyParameters parameters，[PathQuery("yyyy-MM-dd")] DateTime birthDay);
 ```
-实际上，对于没有任何特性修饰的每个参数，都默认被[PathQuery]修饰，表示做为请求路径或请求参数处理，[PathQuery]的重载构造器可以指定日期时间格式。
+实际上，对于没有任何特性修饰的每个参数，都默认被[PathQuery]修饰，表示做为请求路径或请求参数处理，[PathQuery]的构造器重载方法可以指定日期时间格式。
 
 ## 3.设计一个Post请求接口
 ### 3.1使用x-www-form-urlencoded提交请求
@@ -76,7 +76,7 @@ ITask<UserInfo> GetUserAsync(MyParameters parameters，[PathQuery("yyyy-MM-dd")]
 [HttpPost("/webapi/user")]
 ITask<UserInfo> UpdateUserWithFormAsync([FormContent] UserInfo user);
 ```
-设计风格和Get请求是差不多的，你应该发现，接口参数被[FormContent]修饰了，[FormContent]的作用是将模型参数user写入到请求的body中。如果你还需要提供一个额外的简单类型参数，请使用[FormField]修饰这个参数，可以这样设计接口：
+设计风格和Get请求是差不多的，你应该发现，接口参数被[FormContent]修饰了，[FormContent]的作用是将模型参数user以key1=value1&key2=value2的方式写入到请求内容中。如果你还需要提供一个额外的简单类型参数，需要使用[FormField]修饰这个参数，可以这样设计接口：
 
 ```
 // POST webapi/user  
@@ -94,7 +94,7 @@ ITask<UserInfo> UpdateUserWithFormAsync([MulitpartContent] UserInfo user);
 [HttpPost("/webapi/user")]
 ITask<UserInfo> UpdateUserWithFormAsync([MulitpartContent] UserInfo user, [MulitpartText] string nickName, MulitpartFile file);
 ```
-需要了解的是，[MulitpartText]表示是一个文本项，而MulitpartFile表示一个文件项，MulitpartFile实现了IApiParameterable接口，有关IApiParameterable的说明先跳过。
+需要了解的是，[MulitpartText]表示是一个文本项，而MulitpartFile表示一个文件项，MulitpartFile实现了IApiParameterable接口，它不需要任何特性的修饰，它能提供自我解释和处理。
 
 ### 3.3提交Json或Xml文本
 对于json和xml，只能一次性提交一个参数，不支持额外参数之说
@@ -110,10 +110,10 @@ ITask<UserInfo> UpdateUserWithFormAsync([JsonContent] UserInfo user);
 [HttpPost("/webapi/user")]
 ITask<UserInfo> UpdateUserWithFormAsync([XmlContent] UserInfo user);
 ```
-如果你的UserInfo有DateTime类型的属性，你可以使用[JsonContent("时间格式")]来修饰接口参数。
+如果你的UserInfo有DateTime类型的属性，你可以使用[JsonContent("时间格式")]来修饰接口参数，否则时间格式使用HttpApiConfig的DateTimeFormate。
 
 
-## 4. IApiParameterable类型
+## 4. 实现了IApiParameterable类型
 IApiParameterable是一个接口，任何实现了此接口的类型，都可以直接做一个参数，在请求之前，参数实例就被执行Task BeforeRequestAsync(ApiActionContext context, ApiParameterDescriptor parameter);
 
 目前有以下类型可以直接做为参数：
