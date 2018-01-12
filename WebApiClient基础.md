@@ -122,5 +122,3 @@ IApiParameterable是一个接口，任何实现了此接口的类型，都可以
 * MulitpartFile
 * MulitpartText
 * Timeout
-你也可以自己实现更多的类型
-
