@@ -14,9 +14,9 @@ var config = new HttpApiConfig
 var myWebApi = HttpApiClient.Create<MyWebApi>(config);
 ```
 ### 1.2 HttpApiConfig的生命周期
-在实例化HttpApiConfig之后，当不再使用时，使用Dispose释放。
-对于1.1的例子，如果myWebApi实现了IDisposable接口，调用Dispose方法也会将HttpApiConfig的HttpClient属性也释放。
-对于var myWebApi = HttpApiClient.Create<MyWebApi>()不传入config的，内部将自动创建一个config实例，与myWebApi关联，myWebApi.Dispose时，config实例也被释放。
+* 在实例化HttpApiConfig之后，当不再使用时，应该显性地调用Dispose释放资源。
+* 对于1.1的例子，如果myWebApi实现了IDisposable接口，调用myWebApi.Dispose()也会将HttpApiConfig的HttpClient属性也释放。
+* 对于var myWebApi = HttpApiClient.Create<MyWebApi>()不传入config的，内部将自动创建一个config实例，与myWebApi关联，myWebApi.Dispose时，config实例也被释放，但外部是获取不到config实例的。
 
 ## 2.WebApiClient工作流程
 
