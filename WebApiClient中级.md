@@ -1,0 +1,144 @@
+# WebApiClient中级
+
+------
+## 1.了解HttpApiConfig
+### 1.1使用HttpApiConfig
+```
+var config = new HttpApiConfig
+{
+    // 默认的时间格式
+    DateTimeFormat = "yyyy-MM-dd HH:mm:ss",
+    // 请求的域名，会覆盖[HttpHost]特性
+    HttpHost = new Uri("http://www.webapiclient.com"),
+};
+var myWebApi = HttpApiClient.Create<MyWebApi>(config);
+```
+### 1.2 HttpApiConfig的生命周期
+在实例化HttpApiConfig之后，当不再使用时，使用Dispose释放，对于1.1的例子，如果myWebApi实现了IDisposable接口，调用Dispose方法也会将HttpApiConfig的HttpClient属性也释放。
+对于var myWebApi = HttpApiClient.Create<MyWebApi>()不传入config的，内部将自动创建一个config实例，与myWebApi关联，myWebApi.Dispose时，config实例也被释放。
+
+## 2.WebApiClient工作流程
+
+### 2.1 创建接口实现类
+使用Emit创建接口(interface）的实现类型(class)，该类型为接口的每个方法实现为：获取请求参数的值，方法信息与参数值传给拦截器(IApiInterceptor)处理。
+
+### 2.2 拦截器创建请求上下文
+IApiInterceptor拦截到方法的调用时，根据方法信息和请求参数值，创建请求上下文ApiActionContext，然后将配置的HttpApiConfig与ApiActionContext构造成ITask返回对象
+
+### 2.3 执行请求
+await ITask 或 await ITask.InvokeAsync()时，按照一定的顺序执行接口相关的各个Attribute，构建成一个HttpRequestMessage，然后使用HttpClient发送这个HttpRequestMessage，得到HttpResponseMessage，最后将HttpResponseMessage的Conent转换为接口的返回值。
+```
+/// <summary>
+/// 异步执行api
+/// </summary>
+/// <param name="context">上下文</param>
+/// <returns></returns>
+public async Task<object> ExecuteAsync(ApiActionContext context)
+{
+    var apiAction = context.ApiActionDescriptor;
+
+    foreach (var actionAttribute in apiAction.Attributes)
+    {
+        await actionAttribute.BeforeRequestAsync(context);
+    }
+
+    foreach (var parameter in apiAction.Parameters)
+    {
+        foreach (var parameterAttribute in parameter.Attributes)
+        {
+            await parameterAttribute.BeforeRequestAsync(context, parameter);
+        }
+    }
+
+    foreach (var filter in apiAction.Filters)
+    {
+        await filter.OnBeginRequestAsync(context);
+    }
+
+    await this.SendAsync(context);
+
+    foreach (var filter in apiAction.Filters)
+    {
+        await filter.OnEndRequestAsync(context);
+    }
+
+    return await apiAction.Return.Attribute.GetTaskResult(context);
+}
+```
+
+## 3.使用自定义特性
+WebApiClient内置很多特性，包含接口级、方法级、参数级的，他们分别是实现了IApiActionAttribute接口、IApiActionFilterAttribute接口、IApiParameterAttribute接口、IApiParameterable接口和IApiReturnAttribute接口的一个或多个接口。一般情况下内置的特性就足以够用，但实际项目中，你可能会遇到个别特殊的场景，需要自己实现一些特性或过滤器，主要用来操控请求上下文的RequestMessage对象，影响请求对象。
+
+### 3.1 自定义IApiParameterAttribute例子
+举个例子：比如，服务端要求使用x-www-form-urlencoded提交，由于接口设计不合理，目前要求是提交：fieldX= {X}的json文本&fileY={Y}的json文本 这里{X}和{Y}都是一个多字段的Model，我们对应的接口是这样设计的：
+```
+[HttpHost("/upload")]
+ITask<bool> UploadAsync([FormField][AliasAs("fieldX")] string xJson, [FormField][AliasAs("fieldY")] string yJson);
+```
+显然，我们接口参数为string类型的范围太广，没有约束性，我们希望是这样子：
+```
+[HttpHost("/upload")]
+ITask<bool> UploadAsync([JsonValue] X fieldX, [JsonValue] Y fieldY);
+```
+
+现在我们为这种特殊场景实现一个[JsonValue]的参数级特性，给每个参数修饰这个[JsonValue]后，参数就解释为其序列化为Json的文本，做为表单的一个字段内容：
+```
+[AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false)]
+class JsonValue : Attribute, IApiParameterAttribute
+{
+    public async Task BeforeRequestAsync(ApiActionContext context, ApiParameterDescriptor parameter)
+    {
+        var dateFormat = context.HttpApiConfig.DateTimeFormat;
+        var json = context.HttpApiConfig.JsonFormatter.Serialize(parameter.Value, dateFormat);
+        var fieldName = parameter.Name;
+        await context.RequestMessage.AddFormFieldAsync(fieldName, json);
+    }
+}
+```
+### 3.2 自定义过滤器
+举个例子：我们需要为每个请求的url额外的动态添加一个叫sign的参数，这个sign可能和配置文件等有关系，而且每次都需要计算：
+```
+class SignFilter : ApiActionFilterAttribute
+{
+    public override Task OnBeginRequestAsync(ApiActionContext context)
+    {
+        var sign = DateTime.Now.Ticks.ToString();
+        context.RequestMessage.AddUrlQeury("sign", sign);
+
+        return base.OnBeginRequestAsync(context);
+    }
+}
+
+[SignFilter]
+public interface MyApi : IDisposable
+{
+    ...
+}
+```
+
+## 4. DataAnnotations
+在一些场景中，你的模型与服务需要的数据模块可能不是全部吻合，DataAnnotations的功能可以非常方便实现两者的对接：
+```
+public class UserInfo
+{
+    public string Account { get; set; }
+
+    // 别名
+    [AliasAs("a_password")]
+    public string Password { get; set; }
+
+    // 时间格式
+    [DateTimeFormat("yyyy-MM-dd")]
+    public DateTime? BirthDay { get; set; }
+    
+    // 忽略序列化
+    [IgnoreSerialized]
+    public string Email { get; set; } 
+    
+    // 时间格式
+    [DateTimeFormat("yyyy-MM-dd HH:mm:ss")]
+    public DateTime CreateTime { get; set; }
+}
+```
+
+
