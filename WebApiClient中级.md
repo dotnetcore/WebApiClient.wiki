@@ -20,14 +20,15 @@ var myWebApi = HttpApiClient.Create<MyWebApi>(config);
 
 ## 2.WebApiClient工作流程
 
-### 2.1 创建接口实现类
+* 1 创建接口实现类
 使用Emit创建接口(interface）的实现类型(class)，该类型为接口的每个方法实现为：获取请求参数的值，方法信息与参数值传给拦截器(IApiInterceptor)处理。
 
-### 2.2 拦截器创建请求上下文
+* 2 拦截器创建请求上下文
 IApiInterceptor拦截到方法的调用时，根据方法信息和请求参数值，创建请求上下文ApiActionContext，然后将配置的HttpApiConfig与ApiActionContext构造成ITask返回对象
 
-### 2.3 执行请求
+* 3 执行请求
 await ITask 或 await ITask.InvokeAsync()时，按照一定的顺序执行接口相关的各个Attribute，构建成一个HttpRequestMessage，然后使用HttpClient发送这个HttpRequestMessage，得到HttpResponseMessage，最后将HttpResponseMessage的Conent转换为接口的返回值。
+
 ```
 /// <summary>
 /// 异步执行api
