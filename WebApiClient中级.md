@@ -6,8 +6,6 @@
 ```
 var config = new HttpApiConfig
 {
-    // 默认的时间格式
-    DateTimeFormat = "yyyy-MM-dd HH:mm:ss",
     // 请求的域名，会覆盖[HttpHost]特性
     HttpHost = new Uri("http://www.webapiclient.com"),
 };
@@ -27,7 +25,7 @@ var myWebApi = HttpApiClient.Create<MyWebApi>(config);
 IApiInterceptor拦截到方法的调用时，根据方法信息和请求参数值，创建请求上下文ApiActionContext，然后将配置的HttpApiConfig与ApiActionContext构造成ITask返回对象
 
 * 3 执行请求
-await ITask 或 await ITask.InvokeAsync()时，按照一定的顺序执行接口相关的各个Attribute，构建成一个HttpRequestMessage，然后使用HttpClient发送这个HttpRequestMessage，得到HttpResponseMessage，最后将HttpResponseMessage的Conent转换为接口的返回值。
+await ITask 或 await ITask.InvokeAsync()时，按照一定的顺序执行接口相关的各个Attribute，构建成一个HttpRequestMessage，然后使用HttpClient发送这个HttpRequestMessage，得到HttpResponseMessage，最后将HttpResponseMessage的Content转换为接口的返回值。
 
 ```
 /// <summary>
@@ -92,8 +90,8 @@ class JsonValue : Attribute, IApiParameterAttribute
 {
     public async Task BeforeRequestAsync(ApiActionContext context, ApiParameterDescriptor parameter)
     {
-        var dateFormat = context.HttpApiConfig.DateTimeFormat;
-        var json = context.HttpApiConfig.JsonFormatter.Serialize(parameter.Value, dateFormat);
+        var options = context.HttpApiConfig.FormatOptions;
+        var json = context.HttpApiConfig.JsonFormatter.Serialize(parameter.Value, options);
         var fieldName = parameter.Name;
         await context.RequestMessage.AddFormFieldAsync(fieldName, json);
     }
@@ -107,8 +105,7 @@ class SignFilter : ApiActionFilterAttribute
     public override Task OnBeginRequestAsync(ApiActionContext context)
     {
         var sign = DateTime.Now.Ticks.ToString();
-        context.RequestMessage.AddUrlQeury("sign", sign);
-
+        context.RequestMessage.AddUrlQuery("sign", sign);
         return base.OnBeginRequestAsync(context);
     }
 }
