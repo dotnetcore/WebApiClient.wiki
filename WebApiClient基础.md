@@ -113,12 +113,26 @@ ITask<UserInfo> UpdateUserWithFormAsync([XmlContent] UserInfo user);
 如果你的UserInfo有DateTime类型的属性，你可以使用[JsonContent("时间格式")]来修饰接口参数，否则时间格式使用HttpApiConfig的DateTimeFormate。
 
 
-## 4. 实现了IApiParameterable类型
-IApiParameterable是一个接口，任何实现了此接口的类型，都可以直接做一个参数，在请求之前，参数实例就被执行Task BeforeRequestAsync(ApiActionContext context, ApiParameterDescriptor parameter);
+## 4. 动态指定请求的域名
+以上的例子，请求的根路径都是硬编码，而在不少场景中是放在配置文件中的，可以在创建接口实例时创建配置项：
+```
+var config = new HttpApiConfig
+{
+    // 请求的域名，会覆盖[HttpHost]特性
+    HttpHost = new Uri("http://www.webapiclient.com"),
+};
+var myWebApi = HttpApiClient.Create<MyWebApi>(config);
+var userStr = await myWebApi.GetUserByAccountAsync("laojiu");
+myWebApi.Dispose();
+```
 
-目前有以下类型可以直接做为参数：
-* BasicAuth
-* FormField
-* MulitpartFile
-* MulitpartText
-* Timeout
+## 5.0参数别名或属性别名
+有些服务端接口要求的键名与你的编程风格不一致，或者使用了特殊的键名为.net语言不允许的参数名，你可以使用[AliasAs("name")]来给参数或模型的属性别名。
+```
+public interface MyWebApi : IDisposable
+{
+    // GET http://www.mywebapi.com/webapi/user?_name=laojiu
+    [HttpGet("http://www.mywebapi.com/webapi/user")]
+    ITask<string> GetUserByAccountAsync([AliasAs("_name")] string account);
+}
+```
