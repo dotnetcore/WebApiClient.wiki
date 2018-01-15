@@ -103,12 +103,12 @@ ITask<UserInfo> UpdateUserWithFormAsync([MulitpartContent] UserInfo user, [Mulit
 // POST webapi/user  
 // Body user的json文本
 [HttpPost("/webapi/user")]
-ITask<UserInfo> UpdateUserWithFormAsync([JsonContent] UserInfo user);
+ITask<UserInfo> UpdateUserWithJsonAsync([JsonContent] UserInfo user);
 
 // POST webapi/user  
 // Body user的xml文本
 [HttpPost("/webapi/user")]
-ITask<UserInfo> UpdateUserWithFormAsync([XmlContent] UserInfo user);
+ITask<UserInfo> UpdateUserWithXmlAsync([XmlContent] UserInfo user);
 ```
 如果你的UserInfo有DateTime类型的属性，你可以使用[JsonContent("时间格式")]来修饰接口参数，否则时间格式使用HttpApiConfig的DateTimeFormate。
 
