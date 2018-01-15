@@ -112,6 +112,19 @@ ITask<UserInfo> UpdateUserWithFormAsync([XmlContent] UserInfo user);
 ```
 如果你的UserInfo有DateTime类型的属性，你可以使用[JsonContent("时间格式")]来修饰接口参数，否则时间格式使用HttpApiConfig的DateTimeFormate。
 
+### 3.4 提交原始的HttpContent
+```
+// POST webapi/user  
+// Body Account=laojiu&Password=123456
+[HttpPost("/webapi/user")]
+ITask<UserInfo> UpdateUserWithFormAsync(FormUrlEncodedContent user);
+
+// POST webapi/user  
+// Body Account=laojiu&Password=123456&age=18
+[HttpPost("/webapi/user")]
+ITask<UserInfo> UpdateUserWithFormAsync([HttpContent] FormUrlEncodedContent user,[FormField] int age);
+```
+默认的，所有System.Net.Http.HttpContent类型的参数，都会被[HttpContent]特性修饰，而且可以与表单字段特性等混合使用。值得说明的话，传统的System.Net.Http.HttpContent类型参数必须放到其它表单字段参数的前面。
 
 ## 4. 动态指定请求的域名
 以上的例子，请求的根路径都是硬编码，而在不少场景中是放在配置文件中的，可以在创建接口实例时创建配置项：
@@ -126,7 +139,7 @@ var userStr = await myWebApi.GetUserByAccountAsync("laojiu");
 myWebApi.Dispose();
 ```
 
-## 5参数别名或属性别名
+## 5.参数别名或属性别名
 有些服务端接口要求的键名与你的编程风格不一致，或者使用了特殊的键名为.net语言不允许的参数名，你可以使用[AliasAs("name")]来给参数或模型的属性别名。
 ```
 public interface MyWebApi : IDisposable
