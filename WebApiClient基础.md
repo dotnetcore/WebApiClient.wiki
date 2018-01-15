@@ -2,7 +2,7 @@
 
 ------
 ## 1.最简单的Get请求
-```
+```c#
 public interface MyWebApi : IDisposable
 {
     // GET http://www.mywebapi.com/webapi/user?account=laojiu
@@ -15,7 +15,7 @@ var userStr = await myWebApi.GetUserByAccountAsync("laojiu");
 myWebApi.Dispose();
 ```
 如果你有多个接口，而且都指向对一服务器，可以将请求的域名抽出来放到HttpHost特性，接口的代码如下：
-```
+```c#
 [HttpHost("http://www.mywebapi.com")]
 public interface MyWebApi : IDisposable
 {
@@ -25,13 +25,13 @@ public interface MyWebApi : IDisposable
 }
 ```
 如果接口的返回内容是xml或json，你希望将它自动映射为强类型的模型，需要给接口打上对应的[XmlReturn]或[JsonResult]。实际上有一个[AutoReturn]，它会根据回复头标识，自动选择不同的转换器转换为TResult类型的结果，默认的，每个接口都使用了[AutoReturn]，除非给接口显性地给方法配置了[XmlReturn]或[JsonResult]。如果以上返回的userStr是UserInfo类型的xml或json文本，那么强类型的代码声明如下：
-```
+```c#
 [HttpHost("http://www.mywebapi.com")]
 public interface MyWebApi : IDisposable
 {
     // GET /webapi/user?account=laojiu
     [HttpGet("/webapi/user")]    
-    ITask<UserInfo> GetUserByAccountAsync(string account);
+    ITask`UserInfo> GetUserByAccountAsync(string account);
 }
 
 [HttpHost("http://www.mywebapi.com")]
@@ -46,13 +46,13 @@ public interface MyWebApi : IDisposable
 
 ## 2.请求URL的多个参数
 你可以将多个参数一一设计为接口的参数，类似于：
-```
+```c#
 // GET /webapi/user?account=laojiu&password=123456
 [HttpGet("/webapi/user")]
 ITask<UserInfo> GetUserAsync(string account, string password);
 ```
 也可以将所有参数合到一个简单的多属性模型对象：
-```
+```c#
 public class MyParameters
 {
     public string Account { get; set; }
@@ -64,13 +64,13 @@ public class MyParameters
 ITask<UserInfo> GetUserAsync(MyParameters parameters);
 ```
 在一些场景中，除了提交多属性模型对象之外，可能还需要一个简单类型的额外参数，你可以如下编写接口:
-```
+```c#
 // GET /webapi/user?account=laojiu&password=123456&birthDay=2010-01-01 01:01:01
 [HttpGet("/webapi/user")]
 ITask<UserInfo> GetUserAsync(MyParameters parameters，DateTime birthDay);
 ```
 上面这里，你可能会遇到一个问题，birthDay会简单的ToString()值做为参数值，如果你希望只需要日期而不包含时间，你可以给birthDay指定格式：
-```
+```c#
 // GET /webapi/user?account=laojiu&password=123456&birthDay=2010-01-01
 [HttpGet("/webapi/user")]
 ITask<UserInfo> GetUserAsync(
@@ -81,7 +81,7 @@ ITask<UserInfo> GetUserAsync(
 
 ## 3.设计一个Post请求接口
 ### 3.1使用x-www-form-urlencoded提交请求
-```
+```c#
 // POST webapi/user  
 // Body Account=laojiu&Password=123456
 [HttpPost("/webapi/user")]
@@ -89,7 +89,7 @@ ITask<UserInfo> UpdateUserWithFormAsync([FormContent] UserInfo user);
 ```
 设计风格和Get请求是差不多的，你应该发现，接口参数被[FormContent]修饰了，[FormContent]的作用是将模型参数user以key1=value1&key2=value2的方式写入到请求内容中。如果你还需要提供一个额外的简单类型参数，需要使用[FormField]修饰这个参数，可以这样设计接口：
 
-```
+```c#
 // POST webapi/user  
 // Body Account=laojiu&Password=123456&fieldX=xxx
 [HttpPost("/webapi/user")]
@@ -98,7 +98,7 @@ ITask<UserInfo> UpdateUserWithFormAsync(
     [FormField] string fieldX);
 ```
 ### 3.2使用multipart/form-data提交请求
-```
+```c#
 // POST webapi/user  
 [HttpPost("/webapi/user")]
 ITask<UserInfo> UpdateUserWithMulitpartAsync([MulitpartContent] UserInfo user);
@@ -115,7 +115,7 @@ ITask<UserInfo> UpdateUserWithMulitpartAsync(
 ### 3.3提交Json或Xml文本
 对于json和xml，只能一次性提交一个参数，不支持额外参数之说
 
-```
+```c#
 // POST webapi/user  
 // Body user的json文本
 [HttpPost("/webapi/user")]
@@ -129,7 +129,7 @@ ITask<UserInfo> UpdateUserWithXmlAsync([XmlContent] UserInfo user);
 如果你的UserInfo有DateTime类型的属性，你可以使用[JsonContent("时间格式")]来修饰接口参数，否则时间格式使用HttpApiConfig的DateTimeFormate。
 
 ### 3.4 提交原始的HttpContent
-```
+```c#
 // POST webapi/user  
 // Body Account=laojiu&Password=123456
 [HttpPost("/webapi/user")]
@@ -146,7 +146,7 @@ ITask<UserInfo> UpdateUserWithFormAsync(
 
 ## 4. 动态指定请求的域名或Url
 以上的例子，请求的根路径都是硬编码，而在不少场景中是放在配置文件中的，可以在创建接口实例时创建配置项：
-```
+```c#
 var config = new HttpApiConfig
 {
     // 请求的域名，会覆盖[HttpHost]特性
@@ -157,7 +157,7 @@ var userStr = await myWebApi.GetUserByAccountAsync("laojiu");
 myWebApi.Dispose();
 ```
 有时，多个接口方法的全部URL都是运行时才确定的，这时，需要给每个接口做如下的调整：
-```
+```c#
 public interface MyWebApi : IDisposable
 {
     // GET {URL}?account=laojiu
@@ -169,7 +169,7 @@ public interface MyWebApi : IDisposable
 
 ## 5.参数别名或属性别名
 有些服务端接口要求的键名与你的编程风格不一致，或者使用了特殊的键名为.net语言不允许的参数名，你可以使用[AliasAs("name")]来给参数或模型的属性别名。
-```
+```c#
 public interface MyWebApi : IDisposable
 {
     // GET http://www.mywebapi.com/webapi/user?_name=laojiu
