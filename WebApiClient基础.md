@@ -27,7 +27,15 @@ public interface MyWebApi : IDisposable
 如果接口的返回内容是xml或json，你希望将它自动映射为强类型的模型，需要给接口打上对应的[XmlReturn]或[JsonResult]。实际上有一个[AutoReturn]，它会根据回复头标识，自动选择不同的转换器转换为TResult类型的结果，默认的，每个接口都使用了[AutoReturn]，除非给接口显性地给方法配置了[XmlReturn]或[JsonResult]。如果以上返回的userStr是UserInfo类型的xml或json文本，那么强类型的代码声明如下：
 ```
 [HttpHost("http://www.mywebapi.com")]
-[AutoReturn] // 可选的
+public interface MyWebApi : IDisposable
+{
+    // GET /webapi/user?account=laojiu
+    [HttpGet("/webapi/user")]    
+    ITask<UserInfo> GetUserByAccountAsync(string account);
+}
+
+[HttpHost("http://www.mywebapi.com")]
+[JsonReturn] // 指明使用Json处理返回值为UserInfo类型
 public interface MyWebApi : IDisposable
 {
     // GET /webapi/user?account=laojiu
@@ -35,6 +43,7 @@ public interface MyWebApi : IDisposable
     ITask<UserInfo> GetUserByAccountAsync(string account);
 }
 ```
+
 ## 2.请求URL的多个参数
 你可以将多个参数一一设计为接口的参数，类似于：
 ```
@@ -42,7 +51,7 @@ public interface MyWebApi : IDisposable
 [HttpGet("/webapi/user")]
 ITask<UserInfo> GetUserAsync(string account, string password);
 ```
-可也可以将所有参数合到一个简单的多属性模型对象：
+也可以将所有参数合到一个简单的多属性模型对象：
 ```
 public class MyParameters
 {
