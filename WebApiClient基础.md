@@ -126,7 +126,7 @@ var userStr = await myWebApi.GetUserByAccountAsync("laojiu");
 myWebApi.Dispose();
 ```
 
-## 5.0参数别名或属性别名
+## 5参数别名或属性别名
 有些服务端接口要求的键名与你的编程风格不一致，或者使用了特殊的键名为.net语言不允许的参数名，你可以使用[AliasAs("name")]来给参数或模型的属性别名。
 ```
 public interface MyWebApi : IDisposable
