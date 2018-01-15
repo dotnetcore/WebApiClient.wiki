@@ -88,11 +88,11 @@ ITask<UserInfo> UpdateUserWithFormAsync([FormContent] UserInfo user, [FormField]
 ```
 // POST webapi/user  
 [HttpPost("/webapi/user")]
-ITask<UserInfo> UpdateUserWithFormAsync([MulitpartContent] UserInfo user);
+ITask<UserInfo> UpdateUserWithMulitpartAsync([MulitpartContent] UserInfo user);
 
 // POST webapi/user  
 [HttpPost("/webapi/user")]
-ITask<UserInfo> UpdateUserWithFormAsync([MulitpartContent] UserInfo user, [MulitpartText] string nickName, MulitpartFile file);
+ITask<UserInfo> UpdateUserWithMulitpartAsync([MulitpartContent] UserInfo user, [MulitpartText] string nickName, MulitpartFile file);
 ```
 需要了解的是，[MulitpartText]表示是一个文本项，而MulitpartFile表示一个文件项，MulitpartFile实现了IApiParameterable接口，它不需要任何特性的修饰，它能提供自我解释和处理。
 
@@ -126,7 +126,7 @@ ITask<UserInfo> UpdateUserWithFormAsync([HttpContent] FormUrlEncodedContent user
 ```
 默认的，所有System.Net.Http.HttpContent类型的参数，都会被[HttpContent]特性修饰，而且可以与表单字段特性等混合使用。值得说明的话，传统的System.Net.Http.HttpContent类型参数必须放到其它表单字段参数的前面。
 
-## 4. 动态指定请求的域名
+## 4. 动态指定请求的域名或Url
 以上的例子，请求的根路径都是硬编码，而在不少场景中是放在配置文件中的，可以在创建接口实例时创建配置项：
 ```
 var config = new HttpApiConfig
@@ -138,6 +138,16 @@ var myWebApi = HttpApiClient.Create<MyWebApi>(config);
 var userStr = await myWebApi.GetUserByAccountAsync("laojiu");
 myWebApi.Dispose();
 ```
+有时，多个接口方法的全部URL都是运行时才确定的，这时，需要给每个接口做如下的调整：
+```
+public interface MyWebApi : IDisposable
+{
+    // GET {URL}?account=laojiu
+    [HttpGet]
+    ITask<string> GetUserByAccountAsync([Url] string url, string account);
+}
+```
+这里的[Url]特性表示参数是请求的URL，要求必须放在第一个参数。
 
 ## 5.参数别名或属性别名
 有些服务端接口要求的键名与你的编程风格不一致，或者使用了特殊的键名为.net语言不允许的参数名，你可以使用[AliasAs("name")]来给参数或模型的属性别名。
