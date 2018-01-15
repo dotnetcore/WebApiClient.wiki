@@ -73,7 +73,9 @@ ITask<UserInfo> GetUserAsync(MyParameters parameters，DateTime birthDay);
 ```
 // GET /webapi/user?account=laojiu&password=123456&birthDay=2010-01-01
 [HttpGet("/webapi/user")]
-ITask<UserInfo> GetUserAsync(MyParameters parameters，[PathQuery("yyyy-MM-dd")] DateTime birthDay);
+ITask<UserInfo> GetUserAsync(
+    MyParameters parameters，
+    [PathQuery("yyyy-MM-dd")] DateTime birthDay);
 ```
 实际上，对于没有任何特性修饰的每个参数，都默认被[PathQuery]修饰，表示做为请求路径或请求参数处理，[PathQuery]的构造器重载方法可以指定日期时间格式。
 
@@ -91,7 +93,9 @@ ITask<UserInfo> UpdateUserWithFormAsync([FormContent] UserInfo user);
 // POST webapi/user  
 // Body Account=laojiu&Password=123456&fieldX=xxx
 [HttpPost("/webapi/user")]
-ITask<UserInfo> UpdateUserWithFormAsync([FormContent] UserInfo user, [FormField] string fieldX);
+ITask<UserInfo> UpdateUserWithFormAsync(
+    [FormContent] UserInfo user, 
+    [FormField] string fieldX);
 ```
 ### 3.2使用multipart/form-data提交请求
 ```
@@ -101,7 +105,10 @@ ITask<UserInfo> UpdateUserWithMulitpartAsync([MulitpartContent] UserInfo user);
 
 // POST webapi/user  
 [HttpPost("/webapi/user")]
-ITask<UserInfo> UpdateUserWithMulitpartAsync([MulitpartContent] UserInfo user, [MulitpartText] string nickName, MulitpartFile file);
+ITask<UserInfo> UpdateUserWithMulitpartAsync(
+    [MulitpartContent] UserInfo user, 
+    [MulitpartText] string nickName,
+    MulitpartFile file);
 ```
 需要了解的是，[MulitpartText]表示是一个文本项，而MulitpartFile表示一个文件项，MulitpartFile实现了IApiParameterable接口，它不需要任何特性的修饰，它能提供自我解释和处理。
 
@@ -131,7 +138,9 @@ ITask<UserInfo> UpdateUserWithFormAsync(FormUrlEncodedContent user);
 // POST webapi/user  
 // Body Account=laojiu&Password=123456&age=18
 [HttpPost("/webapi/user")]
-ITask<UserInfo> UpdateUserWithFormAsync([HttpContent] FormUrlEncodedContent user,[FormField] int age);
+ITask<UserInfo> UpdateUserWithFormAsync(
+    [HttpContent] FormUrlEncodedContent user,
+    [FormField] int age);
 ```
 默认的，所有System.Net.Http.HttpContent类型的参数，都会被[HttpContent]特性修饰，而且可以与表单字段特性等混合使用。值得说明的话，传统的System.Net.Http.HttpContent类型参数必须放到其它表单字段参数的前面。
 
