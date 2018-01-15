@@ -3,7 +3,7 @@
 ------
 ## 1.了解HttpApiConfig
 ### 1.1使用HttpApiConfig
-```
+```c#
 var config = new HttpApiConfig
 {
     // 请求的域名，会覆盖[HttpHost]特性
@@ -33,7 +33,7 @@ IApiInterceptor拦截到方法的调用时，根据方法信息和请求参数�
 * 3 执行请求
 await ITask 或 await ITask.InvokeAsync()时，按照一定的顺序执行接口相关的各个Attribute，构建成一个HttpRequestMessage，然后使用HttpClient发送这个HttpRequestMessage，得到HttpResponseMessage，最后将HttpResponseMessage的Content转换为接口的返回值。
 
-```
+```c#
 /// <summary>
 /// 异步执行api
 /// </summary>
@@ -77,20 +77,20 @@ WebApiClient内置很多特性，包含接口级、方法级、参数级的，�
 
 ### 3.1 自定义IApiParameterAttribute例子
 举个例子：比如，服务端要求使用x-www-form-urlencoded提交，由于接口设计不合理，目前要求是提交：fieldX= {X}的json文本&fieldY={Y}的json文本 这里{X}和{Y}都是一个多字段的Model，我们对应的接口是这样设计的：
-```
+```c#
 [HttpHost("/upload")]
 ITask<bool> UploadAsync(
       [FormField][AliasAs("fieldX")] string xJson,
       [FormField][AliasAs("fieldY")] string yJson);
 ```
 显然，我们接口参数为string类型的范围太广，没有约束性，我们希望是这样子：
-```
+```c#
 [HttpHost("/upload")]
 ITask<bool> UploadAsync([FormFieldJson] X fieldX, [FormFieldJson] Y fieldY);
 ```
 
 现在我们为这种特殊场景实现一个[FormFieldJson]的参数级特性，给每个参数修饰这个[FormFieldJson]后，参数就解释为其序列化为Json的文本，做为表单的一个字段内容：
-```
+```c#
 [AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false)]
 class FormFieldJson: Attribute, IApiParameterAttribute
 {
@@ -105,7 +105,7 @@ class FormFieldJson: Attribute, IApiParameterAttribute
 ```
 ### 3.2 自定义过滤器
 举个例子：我们需要为每个请求的url额外的动态添加一个叫sign的参数，这个sign可能和配置文件等有关系，而且每次都需要计算：
-```
+```c#
 class SignFilter : ApiActionFilterAttribute
 {
     public override Task OnBeginRequestAsync(ApiActionContext context)
@@ -125,7 +125,7 @@ public interface MyApi : IDisposable
 
 ## 4. DataAnnotations
 在一些场景中，你的模型与服务需要的数据模块可能不是全部吻合，DataAnnotations的功能可以非常方便实现两者的对接，目前DataAnnotations只支持Json序列化和KeyValue序列化，xml序列化不受任何变化。
-```
+```c#
 public class UserInfo
 {
     public string Account { get; set; }
@@ -158,7 +158,7 @@ InvokeAsync()返回Task对象，实际是http请求的任务对象。一个ITask
 ### 5.3 ITask的Retry和Handle
 Retry本质上是对ITask的InvokeAsync的包装，实际思想是当符合某种条件时，就多调用一次InvokeAsync方法，达到重试提交请求的目的。
 Handle也是对ITask的InvokeAsync的包装，使用try catch对InvokeAsync方法封装为新的委托，当捕获到符合条件的异常类型时，就返回某种结果。
-```
+```c#
 var result = await myWebApi.TestAsync()
     .Retry(3, i => TimeSpan.FromSeconds(i))
     .WhenCatch<Exception>()
