@@ -16,6 +16,12 @@ var myWebApi = HttpApiClient.Create<MyWebApi>(config);
 * 对于1.1的例子，如果myWebApi实现了IDisposable接口，调用myWebApi.Dispose()也会将HttpApiConfig的HttpClient属性也释放。
 * 对于var myWebApi = HttpApiClient.Create<MyWebApi>()不传入config的，内部将自动创建一个config实例，与myWebApi关联，myWebApi.Dispose时，config实例也被释放，但外部是获取不到config实例的。
 
+### 1.3 HttpApiConfig.FormatOptions
+当序列化一个多属性的模型时，FormatOptions可以约束DateTime类型的属性值转换为字符串的格式，也可以指定属性名是为CamelCase。
+
+### 1.4 HttpApiConfig.HttpClient
+首次获取HttpClient实例时，HttpClient的实例将被创建，HttpClient属性是一个IHttpClient接口，是对HttpClient对象的包装，它的Handler暴露出与HttpClient关联的HttpClientHandler对象。
+
 ## 2.WebApiClient工作流程
 
 * 1 创建接口实现类
@@ -80,13 +86,13 @@ ITask<bool> UploadAsync(
 显然，我们接口参数为string类型的范围太广，没有约束性，我们希望是这样子：
 ```
 [HttpHost("/upload")]
-ITask<bool> UploadAsync([JsonValue] X fieldX, [JsonValue] Y fieldY);
+ITask<bool> UploadAsync([FormFieldJson] X fieldX, [FormFieldJson] Y fieldY);
 ```
 
-现在我们为这种特殊场景实现一个[JsonValue]的参数级特性，给每个参数修饰这个[JsonValue]后，参数就解释为其序列化为Json的文本，做为表单的一个字段内容：
+现在我们为这种特殊场景实现一个[FormFieldJson]的参数级特性，给每个参数修饰这个[FormFieldJson]后，参数就解释为其序列化为Json的文本，做为表单的一个字段内容：
 ```
 [AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false)]
-class JsonValue : Attribute, IApiParameterAttribute
+class FormFieldJson: Attribute, IApiParameterAttribute
 {
     public async Task BeforeRequestAsync(ApiActionContext context, ApiParameterDescriptor parameter)
     {
@@ -128,7 +134,7 @@ public class UserInfo
     [AliasAs("a_password")]
     public string Password { get; set; }
 
-    // 时间格式
+    // 时间格式，优先级最高
     [DateTimeFormat("yyyy-MM-dd")]
     public DateTime? BirthDay { get; set; }
     
@@ -159,3 +165,6 @@ var result = await myWebApi.TestAsync()
     .HandleAsDefaultWhenException();
 ```
 以上可以解读为，当遇到异常时，再重试请求，累计重试3次还是异常的话，处理为返回null值，期间总共最多请求了4次。
+
+### 5.3 同步请求
+HttpClient目前没提供任何的同步请求方法，所以WebApiClient的请求也是一样，如果遇到必须使用同步的场景，可以暂时使用 ITask.GetAwaiter().GetResult()方法等待结果。
