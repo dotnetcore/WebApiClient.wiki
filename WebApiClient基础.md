@@ -177,3 +177,14 @@ public interface MyWebApi : IDisposable
     ITask<string> GetUserByAccountAsync([AliasAs("_name")] string account);
 }
 ```
+
+## 6.特性的范围和优先级
+有些特性比如[Header]，可以修饰于接口、方法和参数，使用不同的构造器和修饰于不同的地方产生的含义和结果是有点差别的：
+* 修饰接口时，表示接口下的所有方法在请求前都会添加这个请求头
+* 修饰方法时，表示此方法在语法前添加这个请求头
+* 修饰参数时，表示参数的值将做为请求头的值，由调用者动态传入
+
+有些特性比如[AutoReturn]和[JsonReturn]，可以修饰于接口和方法，但特性的AllowMultiple为false，如果在接口级生明方法级[AutoReturn],在 方法级上声明[JsonReturn]，此方法实际生效的是[JsonReturn]；再比如[Timeout]特性，如果在接口级声明[Timeout(5*1000)]在方法级声明[Timeout(10*1000)]，实际生效的是[Timeout(10*1000)]，总结如下：
+* AllowMultiple为false的同一个特性，方法级比接口级优先级高
+* AllowMultiple为false的不同类型的[ReturnAttribute]，声明在方法上的比接口上优先有高
+
