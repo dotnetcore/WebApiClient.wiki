@@ -22,6 +22,9 @@ var myWebApi = HttpApiClient.Create<MyWebApi>(config);
 ### 1.4 HttpApiConfig.HttpClient
 首次获取HttpClient实例时，HttpClient的实例将被创建，HttpClient属性是一个IHttpClient接口，是对HttpClient对象的包装，它的Handler暴露出与HttpClient关联的HttpClientHandler对象。
 
+### 1.5 HttpApiConfig.GlobalFilters
+GlobalFilters用于添加全局过滤器，这些过滤器不需要使用硬编码修饰于接口，而是通过配置传输给接口的实例，适用于接口定义的项目和接口调用的项目分离开的项目结构。
+
 ## 2.WebApiClient工作流程
 
 * 1 创建接口实现类
@@ -42,6 +45,7 @@ await ITask 或 await ITask.InvokeAsync()时，按照一定的顺序执行接口
 public async Task<object> ExecuteAsync(ApiActionContext context)
 {
     var apiAction = context.ApiActionDescriptor;
+    var globalFilters = context.HttpApiConfig.GlobalFilters;
 
     foreach (var actionAttribute in apiAction.Attributes)
     {
@@ -56,12 +60,22 @@ public async Task<object> ExecuteAsync(ApiActionContext context)
         }
     }
 
+    foreach (var filter in globalFilters)
+    {
+        await filter.OnBeginRequestAsync(context);
+    }
+
     foreach (var filter in apiAction.Filters)
     {
         await filter.OnBeginRequestAsync(context);
     }
 
     await this.SendAsync(context);
+
+    foreach (var filter in globalFilters)
+    {
+        await filter.OnEndRequestAsync(context);
+    }
 
     foreach (var filter in apiAction.Filters)
     {
@@ -121,6 +135,30 @@ public interface MyApi : IDisposable
 {
     ...
 }
+```
+### 3.3 自定义全局过滤器
+```c#
+class GlobalFilter : IApiActionFilter
+{
+    public Task OnBeginRequestAsync(ApiActionContext context)
+    {
+        if (context.ApiActionDescriptor.Member.IsDefined(typeof(MyCustomAttribute), true))
+        {
+            // do something
+        }
+        return Task.CompletedTask;
+    }
+
+    public Task OnEndRequestAsync(ApiActionContext context)
+    {
+        return Task.CompletedTask;
+    }
+}
+
+// 通过配置项将全局过滤器传给MyWebApi实例
+var config = new HttpApiConfig();
+config.GlobalFilters.Add(new GlobalFilter());
+var myWebApi = HttpApiClient.Create<MyWebApi>(config);
 ```
 
 ## 4. DataAnnotations
