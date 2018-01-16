@@ -1,7 +1,7 @@
 # WebApiClient中级
 
 ------
-## 1.了解HttpApiConfig
+## 1. HttpApiConfig的应用
 ### 1.1使用HttpApiConfig
 ```c#
 var config = new HttpApiConfig
@@ -12,9 +12,9 @@ var config = new HttpApiConfig
 var myWebApi = HttpApiClient.Create<MyWebApi>(config);
 ```
 ### 1.2 HttpApiConfig的生命周期
-* 在实例化HttpApiConfig之后，当不再使用时，应该显性地调用Dispose释放资源。
-* 对于1.1的例子，如果myWebApi实现了IDisposable接口，调用myWebApi.Dispose()也会将HttpApiConfig的HttpClient属性也释放。
-* 对于var myWebApi = HttpApiClient.Create<MyWebApi>()不传入config的，内部将自动创建一个config实例，与myWebApi关联，myWebApi.Dispose时，config实例也被释放，但外部是获取不到config实例的。
+* 在实例化HttpApiConfig之后，当不再使用时，应该显性地调用Dispose释放资源；
+* 对于1.1的例子，如果myWebApi实现了IDisposable接口，调用myWebApi.Dispose()也会将HttpApiConfig的HttpClient属性也释放；
+* 对于var myWebApi = HttpApiClient.Create<MyWebApi>()不传入config的，内部将自动创建一个config实例，与myWebApi关联，myWebApi.Dispose时，config实例也被释放，但外部是获取不到config实例的；
 
 ### 1.3 HttpApiConfig.FormatOptions
 当序列化一个多属性的模型时，FormatOptions可以约束DateTime类型的属性值转换为字符串的格式，也可以指定属性名是为CamelCase。
@@ -166,5 +166,5 @@ var result = await myWebApi.TestAsync()
 ```
 以上可以解读为，当遇到异常时，再重试请求，累计重试3次还是异常的话，处理为返回null值，期间总共最多请求了4次。
 
-### 5.3 同步请求
+### 5.4 同步请求
 HttpClient目前没提供任何的同步请求方法，所以WebApiClient的请求也是一样，如果遇到必须使用同步的场景，可以暂时使用 ITask.GetAwaiter().GetResult()方法等待结果。
