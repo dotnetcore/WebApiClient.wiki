@@ -1,7 +1,8 @@
 # WebApiClient基础
 
 ------
-## 1.最简单的Get请求
+## 设计一个Get请求接口
+### 1.1 最简单的Get请求
 ```c#
 public interface MyWebApi : IDisposable
 {
@@ -14,6 +15,7 @@ var myWebApi = HttpApiClient.Create<MyWebApi>();
 var userStr = await myWebApi.GetUserByAccountAsync("laojiu");
 myWebApi.Dispose();
 ```
+### 1.2 使用[HttpHost]特性
 如果你有多个接口，而且都指向对一服务器，可以将请求的域名抽出来放到HttpHost特性，接口的代码如下：
 ```c#
 [HttpHost("http://www.mywebapi.com")]
@@ -24,6 +26,7 @@ public interface MyWebApi : IDisposable
     ITask<string> GetUserByAccountAsync(string account);
 }
 ```
+### 1.3 使用强类型返回值处理xml或json
 如果接口的返回内容是xml或json，你希望将它自动映射为强类型的模型，需要给接口打上对应的[XmlReturn]或[JsonResult]。实际上有一个[AutoReturn]，它会根据回复头标识，自动选择不同的转换器转换为TResult类型的结果，默认的，每个接口都使用了[AutoReturn]，除非给接口显性地给方法配置了[XmlReturn]或[JsonResult]。如果以上返回的userStr是UserInfo类型的xml或json文本，那么强类型的代码声明如下：
 ```c#
 [HttpHost("http://www.mywebapi.com")]
@@ -45,12 +48,15 @@ public interface MyWebApi : IDisposable
 ```
 
 ## 2.请求URL的多个参数
+### 2.1 参数平铺
 你可以将多个参数一一设计为接口的参数，类似于：
 ```c#
 // GET /webapi/user?account=laojiu&password=123456
 [HttpGet("/webapi/user")]
 ITask<UserInfo> GetUserAsync(string account, string password);
 ```
+
+### 2.2 参数合并到模型
 也可以将所有参数合到一个简单的多属性模型对象：
 ```c#
 public class MyParameters
@@ -63,6 +69,7 @@ public class MyParameters
 [HttpGet("/webapi/user")]
 ITask<UserInfo> GetUserAsync(MyParameters parameters);
 ```
+### 2.3 模型+简单参数混合
 在一些场景中，除了提交多属性模型对象之外，可能还需要一个简单类型的额外参数，你可以如下编写接口:
 ```c#
 // GET /webapi/user?account=laojiu&password=123456&birthDay=2010-01-01 01:01:01
@@ -184,17 +191,20 @@ public interface MyWebApi : IDisposable
 {
     // GET http://www.mywebapi.com/webapi/user?_name=laojiu
     [HttpGet("http://www.mywebapi.com/webapi/user")]
-    ITask<string> GetUserByAccountAsync([AliasAs("_name")] string account);
+    ITask<string> GetUserByAccountAsync(
+        [AliasAs("_name")] string account);
 }
 ```
 
 ## 6.特性的范围和优先级
+### 6.1 特性的范围
 有些特性比如[Header]，可以修饰于接口、方法和参数，使用不同的构造器和修饰于不同的地方产生的含义和结果是有点差别的：
-* 修饰接口时，表示接口下的所有方法在请求前都会添加这个请求头
-* 修饰方法时，表示此方法在语法前添加这个请求头
-* 修饰参数时，表示参数的值将做为请求头的值，由调用者动态传入
+* 修饰接口时，表示接口下的所有方法在请求前都会添加这个请求头；
+* 修饰方法时，表示此方法在语法前添加这个请求头；
+* 修饰参数时，表示参数的值将做为请求头的值，由调用者动态传入；
 
-有些特性比如[AutoReturn]和[JsonReturn]，可以修饰于接口和方法，但特性的AllowMultiple为false，如果在接口级生明方法级[AutoReturn],在 方法级上声明[JsonReturn]，此方法实际生效的是[JsonReturn]；再比如[Timeout]特性，如果在接口级声明[Timeout(5*1000)]在方法级声明[Timeout(10*1000)]，实际生效的是[Timeout(10*1000)]，总结如下：
+### 6.2 特性的优先级
+有些特性比如[AutoReturn]和[JsonReturn]，可以修饰于接口和方法，但特性的AllowMultiple为false，如果在接口级生明方法级[AutoReturn],在方法级上声明[JsonReturn]，此方法实际生效的是[JsonReturn]；再比如[Timeout]特性，如果在接口级声明[Timeout(5000)]在方法级声明[Timeout(10000)]，实际生效的是[Timeout(10000)]，总结如下：
 * AllowMultiple为false的同一个特性，方法级比接口级优先级高
-* AllowMultiple为false的不同类型的[ReturnAttribute]，声明在方法上的比接口上优先有高
+* AllowMultiple为false的不同类型的[ReturnAttribute]，方法级比接口级优先级高
 
