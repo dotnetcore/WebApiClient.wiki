@@ -145,6 +145,7 @@ ITask<UserInfo> UpdateUserWithFormAsync(
 默认的，所有System.Net.Http.HttpContent类型的参数，都会被[HttpContent]特性修饰，而且可以与表单字段特性等混合使用。值得说明的话，传统的System.Net.Http.HttpContent类型参数必须放到其它表单字段参数的前面。
 
 ## 4. 动态指定请求的域名或Url
+### 4.1 域名动态而相对路径固定
 以上的例子，请求的根路径都是硬编码，而在不少场景中是放在配置文件中的，可以在创建接口实例时创建配置项：
 ```c#
 var config = new HttpApiConfig
@@ -156,6 +157,7 @@ var myWebApi = HttpApiClient.Create<MyWebApi>(config);
 var userStr = await myWebApi.GetUserByAccountAsync("laojiu");
 myWebApi.Dispose();
 ```
+### 4.2 每个请求接口的URL路径都是动态的
 有时，多个接口方法的全部URL都是运行时才确定的，这时，需要给每个接口做如下的调整，注意[Url]特性表示参数是请求的URL，要求必须放在第一个参数。：
 ```c#
 public interface MyWebApi : IDisposable
@@ -165,7 +167,8 @@ public interface MyWebApi : IDisposable
     ITask<string> GetUserByAccountAsync([Url] string url, string account);
 }
 ```
-有时，有些接口会将某个参数做路径的一部分，比如GET http://www.webapiclient.com/{account}，这里的{account}是动态的，获取哪个账号的资料就填写哪个账号，可以如下设计接口
+### 4.3 相对路径某个分段动态
+有时，有些接口会将某个参数做路径的一个分段，比如GET http://www.webapiclient.com/{account}，这里的{account}是动态的，获取哪个账号的资料就填写哪个账号，可以如下设计接口
 ```c#
 public interface MyWebApi : IDisposable
 {
