@@ -1,7 +1,7 @@
 # WebApiClient基础
 
 ------
-## 设计一个Get请求接口
+## 1. 设计一个Get请求接口
 ### 1.1 最简单的Get请求
 ```c#
 public interface MyWebApi : IDisposable
