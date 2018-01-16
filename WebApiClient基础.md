@@ -34,7 +34,7 @@ public interface MyWebApi : IDisposable
 {
     // GET /webapi/user?account=laojiu
     [HttpGet("/webapi/user")]    
-    ITask`UserInfo> GetUserByAccountAsync(string account);
+    ITask<UserInfo> GetUserByAccountAsync(string account);
 }
 
 [HttpHost("http://www.mywebapi.com")]
@@ -185,6 +185,7 @@ public interface MyWebApi : IDisposable
 }
 ```
 ## 5.参数别名或属性别名
+### 5.1 参数别名
 有些服务端接口要求的键名与你的编程风格不一致，或者使用了特殊的键名为.net语言不允许的参数名，你可以使用[AliasAs("name")]来给参数或模型的属性别名。
 ```c#
 public interface MyWebApi : IDisposable
@@ -193,6 +194,16 @@ public interface MyWebApi : IDisposable
     [HttpGet("http://www.mywebapi.com/webapi/user")]
     ITask<string> GetUserByAccountAsync(
         [AliasAs("_name")] string account);
+}
+```
+### 5.2 模型的属性别名
+```c#
+public class UserInfo
+{
+    [AliasAs("loginAccount")]
+    public string Account { get; set; }
+
+    public string Password { get; set; }
 }
 ```
 
