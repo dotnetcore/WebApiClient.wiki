@@ -1,8 +1,8 @@
 # WebApiClient中级
 
 ------
-## 1. HttpApiConfig的应用
-### 1.1使用HttpApiConfig
+## 1. HttpApiConfig的使用
+### 1.1 创建HttpApiConfig
 ```c#
 var config = new HttpApiConfig
 {
@@ -11,30 +11,30 @@ var config = new HttpApiConfig
 };
 var myWebApi = HttpApiClient.Create<MyWebApi>(config);
 ```
-### 1.2 HttpApiConfig的生命周期
+### 1.2 HttpApiConfig.FormatOptions
+当序列化一个多属性的模型时，FormatOptions可以约束DateTime类型的属性值转换为字符串的格式，也可以指定属性名是为CamelCase。
+
+### 1.3 HttpApiConfig.HttpClient
+首次获取HttpClient实例时，HttpClient的实例将被创建，HttpClient属性是一个IHttpClient接口，是对HttpClient对象的包装，它的Handler暴露出与HttpClient关联的HttpClientHandler对象。
+
+### 1.4 HttpApiConfig.GlobalFilters
+GlobalFilters用于添加全局过滤器，这些过滤器不需要使用硬编码修饰于接口，而是通过配置传输给接口的实例，适用于接口定义的项目和接口调用的项目分离开的项目结构。
+
+### 1.5 HttpApiConfig的生命周期
 * 在实例化HttpApiConfig之后，当不再使用时，应该显性地调用Dispose释放资源；
 * 对于1.1的例子，如果myWebApi实现了IDisposable接口，调用myWebApi.Dispose()也会将HttpApiConfig的HttpClient属性也释放；
 * 对于var myWebApi = HttpApiClient.Create<MyWebApi>()不传入config的，内部将自动创建一个config实例，与myWebApi关联，myWebApi.Dispose时，config实例也被释放，但外部是获取不到config实例的；
 
-### 1.3 HttpApiConfig.FormatOptions
-当序列化一个多属性的模型时，FormatOptions可以约束DateTime类型的属性值转换为字符串的格式，也可以指定属性名是为CamelCase。
-
-### 1.4 HttpApiConfig.HttpClient
-首次获取HttpClient实例时，HttpClient的实例将被创建，HttpClient属性是一个IHttpClient接口，是对HttpClient对象的包装，它的Handler暴露出与HttpClient关联的HttpClientHandler对象。
-
-### 1.5 HttpApiConfig.GlobalFilters
-GlobalFilters用于添加全局过滤器，这些过滤器不需要使用硬编码修饰于接口，而是通过配置传输给接口的实例，适用于接口定义的项目和接口调用的项目分离开的项目结构。
-
-## 2.WebApiClient工作流程
+## 2.WebApiClient执行流程
 
 * 1 创建接口实现类
-使用Emit创建接口(interface）的实现类型(class)，该类型为接口的每个方法实现为：获取请求参数的值，方法信息与参数值传给拦截器(IApiInterceptor)处理。
+调用WebApiClient.Create时，内部使用Emit创建c#接口的实现类，该实现类为接口的每个方法实现为：获取方法信息和调用参数值传给拦截器(IApiInterceptor)处理；
 
 * 2 拦截器创建请求上下文
-IApiInterceptor拦截到方法的调用时，根据方法信息和请求参数值，创建请求上下文ApiActionContext，然后将配置的HttpApiConfig与ApiActionContext构造成ITask返回对象
+IApiInterceptor收到方法的调用时，根据方法信息、参数值和HttpApiConfig实例，创建请求上下文ApiActionContext，然后创建并返回对ApiActionContext进行包装的ITask任务对象；
 
-* 3 执行请求
-await ITask 或 await ITask.InvokeAsync()时，按照一定的顺序执行接口相关的各个Attribute，构建成一个HttpRequestMessage，然后使用HttpClient发送这个HttpRequestMessage，得到HttpResponseMessage，最后将HttpResponseMessage的Content转换为接口的返回值。
+* 3 等待调用者执行请求
+当调用者await ITask 或 await ITask.InvokeAsync()时，按照一定的顺序执行ApiActionContext里描述的各种Attribute，这些Attribue影响着ApiActionContext的HttpRequestMessage对象，然后使用HttpClient发送这个HttpRequestMessage对象，得到HttpResponseMessage，最后将HttpResponseMessage的Content转换为接口的返回值；
 
 ```c#
 /// <summary>
