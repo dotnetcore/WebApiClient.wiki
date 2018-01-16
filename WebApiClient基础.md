@@ -156,7 +156,7 @@ var myWebApi = HttpApiClient.Create<MyWebApi>(config);
 var userStr = await myWebApi.GetUserByAccountAsync("laojiu");
 myWebApi.Dispose();
 ```
-有时，多个接口方法的全部URL都是运行时才确定的，这时，需要给每个接口做如下的调整：
+有时，多个接口方法的全部URL都是运行时才确定的，这时，需要给每个接口做如下的调整，注意[Url]特性表示参数是请求的URL，要求必须放在第一个参数。：
 ```c#
 public interface MyWebApi : IDisposable
 {
@@ -165,8 +165,15 @@ public interface MyWebApi : IDisposable
     ITask<string> GetUserByAccountAsync([Url] string url, string account);
 }
 ```
-这里的[Url]特性表示参数是请求的URL，要求必须放在第一个参数。
-
+有时，有些接口会将某个参数做路径的一部分，比如GET http://www.webapiclient.com/{account}，这里的{account}是动态的，获取哪个账号的资料就填写哪个账号，可以如下设计接口
+```c#
+public interface MyWebApi : IDisposable
+{
+    // GET http://www.webapiclient.com/laojiu
+    [HttpGet("http://www.webapiclient.com/{account}"]
+    ITask<string> GetUserByAccountAsync(string account);
+}
+```
 ## 5.参数别名或属性别名
 有些服务端接口要求的键名与你的编程风格不一致，或者使用了特殊的键名为.net语言不允许的参数名，你可以使用[AliasAs("name")]来给参数或模型的属性别名。
 ```c#
