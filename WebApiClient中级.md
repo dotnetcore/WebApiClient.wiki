@@ -28,8 +28,32 @@ GlobalFilters用于添加全局过滤器，这些过滤器不需要使用硬编�
 ## 2.WebApiClient执行流程
 
 * 1 创建接口实现类<br/>
-当调用WebApiClient.Create时，内部使用Emit创建接口的实现类，该实现类为接口的每个方法实现为：获取方法信息和调用参数值传给拦截器(IApiInterceptor)处理；
+当调用WebApiClient.Create时，内部使用Emit创建接口的实现类，该实现类为接口的每个方法实现为：获取方法信息和调用参数值传给拦截器(IApiInterceptor)处理，Emit实现的c#代码表示如下：
+```c#
+internal class UserApi : HttpApiClient, Demo.UserApi
+{
+    private readonly MethodInfo[] apiMethods;
+    private readonly IApiInterceptor interceptor;
 
+    public UserApi(IApiInterceptor interceptor1, MethodInfo[] infoArray1) : base(interceptor1)
+    {
+        this.interceptor = interceptor1;
+        this.apiMethods = infoArray1;
+    }
+
+    public Task<string> GetAboutAsync(string text1, string text2, UserInfo info1, string text3)
+    {
+        MethodInfo method = this.apiMethods[0];
+        return (Task<string>)this.interceptor.Intercept(this, method, new object[] { text1, text2, info1, text3 });
+    }
+
+    public ITask<string> GetByAccountAsync(string text1)
+    {
+        MethodInfo method = this.apiMethods[2];
+        return (ITask<string>)this.interceptor.Intercept(this, method, new object[] { text1 });
+    } 
+}
+```
 * 2 拦截器创建ITask任务<br/>
 IApiInterceptor收到方法的调用时，根据方法信息和参数值创建Api描述对象ApiActionDescriptor，然后将和HttpApiConfig实例和ApiActionDescriptor包装成ITask任务对象并返回；
 
