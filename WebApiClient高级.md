@@ -1,6 +1,3 @@
-# WebApiClient高级
-
-------
 ## 1. HttpRequestMessage简说
 System.Net.Http.HttpRequestMessage表示一个请求消息，一般而言它包含一个完整的请求数据，主要由请求头和请求体组成，对于Post、Delete、Put等请求，其Content属性包含提交的数据体内容。
 
