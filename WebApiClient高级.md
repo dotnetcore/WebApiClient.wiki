@@ -1,0 +1,119 @@
+# WebApiClient高级
+
+------
+## 1. HttpRequestMessage简说
+System.Net.Http.HttpRequestMessage表示一个请求消息，一般而言它包含一个完整的请求数据，主要由请求头和请求体组成，对于Post、Delete、Put等请求，其Content属性包含提交的数据体内容。
+
+WebApiClient的ApiActionContex对象有个RequestMessage对象，是派生于HttpRequestMessage，同时实现了多个Addxxx方法用于给其属性Content对象添加数据内容。
+
+## 2. HttpClientHandler简说
+System.Net.Http.HttpClientHandler是一个与tcp层相关的对象，负责与远程服务器进行tcp连接，将HttpRequestMessage转换为http请求包发送给服务端，并等待服务端的响应。(以上这段话是我瞎说，仅供讨论）一般的网络相关配置的证书、代理和认证等在都在这里可以配置。
+
+## 3. HttpClient简说
+System.Net.Http.HttpClient必须与HttpClientHandler关联才能使用，一个HttpRequestMessage经过HttpClient之后，HttpClient的一些默认配置会影响到它，比如默认请求头等。HttpClient是使用关联的HttpClientHandler将HttpRequestMessage发送出去，也就是说，完全可以跳过HttpClient而使用HttpClientHandler来发送请求，方法是写一个类，继承于HttpClientHandler并公开一个方法，调用基类的SendAsync方法就可以发送请求。
+
+## 4. WebApiClient库的HttpClient配置
+WebApiClient库是对HttpClient的封装，所有的配置项在HttpApiConfig对象， 实例化HttpApiConfig对象时有个构造器可以传入IHttpClient的实例，而IHttpClient是对System.Net.Http.HttpClient的一个包装接口定义，WebApiClient.Defaults.HttpClient是对IHttpClient接口的一个实现，才下代码是WebApiCient与System.Net.Http.HttpClient的一个衔接：
+```c#
+var client = new WebApiClient.Defaults.HttpClient();
+var config = new WebApiClient.HttpApiConfig(client);
+```
+
+## 5. IHttpClient接口
+### 5.1 IHttpClient的接口定义
+```c#
+/// <summary>
+/// 定义HttpClient的接口
+/// </summary>
+public interface IHttpClient : IDisposable
+{
+    /// <summary>
+    /// 获取关联的Http处理对象
+    /// </summary>
+    HttpClientHandler Handler { get; }
+
+    /// <summary>
+    /// 获取默认的请求头管理对象
+    /// </summary>
+    HttpRequestHeaders DefaultRequestHeaders { get; }
+
+    /// <summary>
+    /// 异步发送请求
+    /// </summary>
+    /// <param name="request">请求消息</param>
+    /// <returns></returns>
+    Task<HttpResponseMessage> SendAsync(HttpApiRequestMessage request);
+    
+    ...
+}
+```
+### 5.2 IHttpClient的接口意图
+IHttpClient接口意图将System.Net.Http.HttpClient实例和System.Net.Http.HttpClientHandler实例进行组合封装，隐藏底层的一些细节，同时描述了HttpClient和HttpClientHandler不可分割的关系，其默认实现对象WebApiClient.Defaults.HttpClient将System.Net.Http.HttpClient难用的几个功能也封装了一次：比如设置Cookie和设置代理等。
+
+### 5.3 更换WebApiClient.Defaults.HttpClient关联的HttpClientHandler
+一般而言，HttpClient没有多少扩展的价值，但HttpClientHandler就有很多扩展空间，其中System.Net.Http.WebRequestHandler也派生于HttpClientHandler，多了很一些配置的属性，很多时候，需要替换WebApiClient.Defaults.HttpClient的HttpClientHandler就可以，而不用从头实现IHttpClient接口，以下方式可以替换HttpClientHandler：
+```c#
+class MyHttpClient : WebApiClient.Defaults.HttpClient
+{
+    protected override HttpClientHandler CreateHttpClientHandler()
+    {
+        // or return your handler
+        return new WebRequestHandler();
+    }
+}
+
+var config = new HttpApiConfig(new MyHttpClient());
+var myWebApi = HttpApiClient.Create(config);
+```
+
+## 6. 扩展JsonFormatter
+WebApiClient.Defaults.JsonFormatter使用了json.net，每次序列化或反序列化时都会创建JsonSerializerSettings，可以派生WebApiClient.Defaults.JsonFormatter返回自定义的JsonSerializerSettings：
+```c#
+class MyJsonFormatter : WebApiClient.Defaults.JsonFormatter
+{
+    protected override JsonSerializerSettings CreateSerializerSettings()
+    {
+        return new JsonSerializerSettings
+        {
+            // your setting
+        };
+    }
+}
+
+
+var config = new HttpApiConfig
+{
+    JsonFormatter = new MyJsonFormatter()
+};
+var myWebApi = HttpApiClient.Create(config);
+```
+
+## 7. 扩展WebApiClient.Defaults.KeyValueFormatter
+WebApiClient.Defaults.KeyValueFormatter支持序列化以下类型：
+* 常用简单类型(string、int、Guid、枚举、Version和Uri等)
+* 常用简单类型的可空类型或集合
+* IDictionaryOf(string,string)、IDictionaryOf(string,object)
+* 简单属性的POCO模型
+
+如果你需要支持更多的类型，需要派生KeyValueFormatter增加功能:
+```c#
+class MyKeValueFormatter : WebApiClient.Defaults.KeyValueFormatter
+{
+    protected override IEnumerable<KeyValuePair<string, string>> Serialize(string name, object obj, FormatOptions options)
+    {
+        var myModel = obj as MyModel;
+        if (myModel != null)
+        {
+            // return myModel to IEnumerable<KeyValuePair<string, string>>
+        }
+        return base.Serialize(name, obj, options);
+    }
+}
+
+var config = new HttpApiConfig
+{
+    KeyValueFormatter = new MyKeValueFormatter()
+};
+var myWebApi = HttpApiClient.Create(config);
+```
+
