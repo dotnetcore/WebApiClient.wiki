@@ -1,6 +1,3 @@
-# WebApiClient中级
-
-------
 ## 1. HttpApiConfig的使用
 ### 1.1 创建HttpApiConfig
 ```c#
