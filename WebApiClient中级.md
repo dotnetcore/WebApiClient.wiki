@@ -28,13 +28,13 @@ GlobalFilters用于添加全局过滤器，这些过滤器不需要使用硬编�
 ## 2.WebApiClient执行流程
 
 * 1 创建接口实现类<br/>
-调用WebApiClient.Create时，内部使用Emit创建c#接口的实现类，该实现类为接口的每个方法实现为：获取方法信息和调用参数值传给拦截器(IApiInterceptor)处理；
+当调用WebApiClient.Create时，内部使用Emit创建接口的实现类，该实现类为接口的每个方法实现为：获取方法信息和调用参数值传给拦截器(IApiInterceptor)处理；
 
-* 2 拦截器创建请求上下文<br/>
+* 2 拦截器创建ITask任务<br/>
 IApiInterceptor收到方法的调用时，根据方法信息和参数值创建Api描述对象ApiActionDescriptor，然后将和HttpApiConfig实例和ApiActionDescriptor包装成ITask任务对象并返回；
 
 * 3 等待调用者执行请求<br/>
-当调用者await ITask 或 await ITask.InvokeAsync()时，按照一定的顺序执行ApiActionContext里描述的各种Attribute，这些Attribue影响着ApiActionContext的HttpRequestMessage对象，然后使用HttpClient发送这个HttpRequestMessage对象，得到HttpResponseMessage，最后将HttpResponseMessage的Content转换为接口的返回值；
+当调用者await ITask 或 await ITask.InvokeAsync()时，创建ApiActionContext并按照顺序执行ApiActionContext里描述的各种Attribute，这些Attribue影响着ApiActionContext的HttpRequestMessage等属性对象，然后使用HttpClient发送这个HttpRequestMessage对象，得到HttpResponseMessage，最后将HttpResponseMessage的Content转换为接口的返回值；
 
 ```c#
 /// <summary>
