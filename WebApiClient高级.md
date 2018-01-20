@@ -177,3 +177,29 @@ class DynamicObjectConverter : ConverterBase
 }
 ```
 
+## 8. 扩展WebApiClient.Defaults.ApiInterceptor
+ApiInterceptor是默认实现的IApiInterceptor，用于拦截http接口的调用，通过实现IApiInterceptor接口或派生WebApiClient.Defaults.ApiInterceptor，可以加入自己的拦截逻辑：
+```c#
+class MyApiInterceptor : WebApiClient.Defaults.ApiInterceptor
+{
+    public MyApiInterceptor(HttpApiConfig config)
+        : base(config)
+    {
+    }
+
+    public override object Intercept(object target, MethodInfo method, object[] parameters)
+    {
+        Console.WriteLine($"正在请求方法{method.Name}");
+        return base.Intercept(target, method, parameters);
+    }
+
+    protected override ApiActionDescriptor GetApiActionDescriptor(MethodInfo method, object[] parameters)
+    {
+        return base.GetApiActionDescriptor(method, parameters);
+    }
+}
+
+var config = new HttpApiConfig();
+var apiInerceptor = new MyApiInterceptor(config);
+var myWebApi = HttpApiClient.Create(typeof(MyWebApi), apiInerceptor) as MyWebApi;
+```
