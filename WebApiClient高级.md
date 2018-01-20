@@ -12,7 +12,7 @@ System.Net.Http.HttpClient必须与HttpClientHandler关联才能使用，一个H
 ## 4. WebApiClient库的HttpClient配置
 WebApiClient库是对HttpClient的封装，所有的配置项在HttpApiConfig对象， 实例化HttpApiConfig对象时有个构造器可以传入IHttpClient的实例，而IHttpClient是对System.Net.Http.HttpClient的一个包装接口定义，WebApiClient.Defaults.HttpClient是对IHttpClient接口的一个实现，才下代码是WebApiCient与System.Net.Http.HttpClient的一个衔接：
 ```c#
-var client = new WebApiClient.Defaults.HttpClient();
+IHttpClient client = new WebApiClient.Defaults.HttpClient();
 var config = new WebApiClient.HttpApiConfig(client);
 ```
 
@@ -57,9 +57,16 @@ class MyHttpClient : WebApiClient.Defaults.HttpClient
         // or return your handler
         return new WebRequestHandler();
     }
-}
+} 
 
 var config = new HttpApiConfig(new MyHttpClient());
+var myWebApi = HttpApiClient.Create(config);
+```
+
+如果是外部的HttpClientHandler实例，可以使用如下方式关联：
+```c#
+var client = new WebApiClient.Defaults.HttpClient(handler);
+var config = new HttpApiConfig(client);
 var myWebApi = HttpApiClient.Create(config);
 ```
 
@@ -87,10 +94,10 @@ var myWebApi = HttpApiClient.Create(config);
 
 ## 7. 扩展WebApiClient.Defaults.KeyValueFormatter
 WebApiClient.Defaults.KeyValueFormatter支持序列化以下类型：
-* 常用简单类型和可空类型(string、int、Guid、枚举、Version和Uri等)
-* 支持IEnumerable递归拆解
-* KeyValuePair<,>泛型
-* 简单属性的POCO模型
+* 常用简单类型及其空类型(byte、int、short、long、doublue、flout、string、decimal、DateTime、Guid、enum、Version和Uri)
+* 支持IEnumerable递归拆解，默认最多16层
+* KeyValuePair<,>的任意泛型
+* 多属性模型的第一层属性拆解
 
 如果你需要支持更多的类型，需要派生KeyValueFormatter增加功能:
 ```c#
