@@ -195,6 +195,7 @@ public class UserInfo
 
     // 时间格式，优先级最高
     [DateTimeFormat("yyyy-MM-dd")]
+    [IgnoreWhenNull] // 值为null则忽略序列化
     public DateTime? BirthDay { get; set; }
     
     // 忽略序列化
