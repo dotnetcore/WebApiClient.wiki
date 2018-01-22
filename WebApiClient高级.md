@@ -60,14 +60,14 @@ class MyHttpClient : WebApiClient.Defaults.HttpClient
 } 
 
 var config = new HttpApiConfig(new MyHttpClient());
-var myWebApi = HttpApiClient.Create(config);
+var client = HttpApiClient.Create<IMyWebApi>(config);
 ```
 
 如果是外部的HttpClientHandler实例，可以使用如下方式关联：
 ```c#
-var client = new WebApiClient.Defaults.HttpClient(handler);
-var config = new HttpApiConfig(client);
-var myWebApi = HttpApiClient.Create(config);
+var httpClient = new WebApiClient.Defaults.HttpClient(handler);
+var config = new HttpApiConfig(httpClient);
+var client = HttpApiClient.Create<IMyWebApi>(config);
 ```
 
 ## 6. 扩展JsonFormatter
@@ -89,7 +89,7 @@ var config = new HttpApiConfig
 {
     JsonFormatter = new MyJsonFormatter()
 };
-var myWebApi = HttpApiClient.Create(config);
+var client = HttpApiClient.Create<IMyWebApi>(config);
 ```
 
 ## 7. 扩展WebApiClient.Defaults.KeyValueFormatter
