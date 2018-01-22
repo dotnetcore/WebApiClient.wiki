@@ -1,3 +1,9 @@
 ### 2018/01/18
 * 基于Middleware思想开发KeyValueFormatter，每个转换类型器当作一个Middleware
 * ApiActionContext增加Tags属性，以支持用户保存附加数据
+
+### 2018/01/21
+* 增加[IgnoreWhenNullAttribute]的属性特性
+* 所有DataAnnotation特性均可配置FormatScope
+* 参数特性可配置IgnoreWhenNull属性值
+
