@@ -6,7 +6,7 @@ var config = new HttpApiConfig
     // 请求的域名，会覆盖[HttpHost]特性
     HttpHost = new Uri("http://www.webapiclient.com"),
 };
-var client= HttpApiClient.Create<IMyWebApi>(config);
+var client = HttpApiClient.Create<IMyWebApi>(config);
 ```
 ### 1.2 HttpApiConfig.FormatOptions
 当序列化一个多属性的模型时，FormatOptions可以约束DateTime类型的属性值转换为字符串的格式，也可以指定属性名是为CamelCase。
