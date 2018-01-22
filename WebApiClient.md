@@ -6,4 +6,6 @@
 * 增加[IgnoreWhenNullAttribute]的属性特性
 * 所有DataAnnotation特性均可配置FormatScope
 * 参数特性可配置IgnoreWhenNull属性值
+* FormField和MulitpartText增加IgnoreWhenNull属性
+* 内部类的性能优化
 
