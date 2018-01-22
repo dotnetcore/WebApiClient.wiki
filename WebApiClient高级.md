@@ -201,5 +201,5 @@ class MyApiInterceptor : WebApiClient.Defaults.ApiInterceptor
 
 var config = new HttpApiConfig();
 var apiInerceptor = new MyApiInterceptor(config);
-var myWebApi = HttpApiClient.Create(typeof(MyWebApi), apiInerceptor) as MyWebApi;
+var client = HttpApiClient.Create(typeof(IMyWebApi), apiInerceptor) as IMyWebApi;
 ```
