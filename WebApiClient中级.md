@@ -6,7 +6,7 @@ var config = new HttpApiConfig
     // 请求的域名，会覆盖[HttpHost]特性
     HttpHost = new Uri("http://www.webapiclient.com"),
 };
-var myWebApi = HttpApiClient.Create<MyWebApi>(config);
+var client= HttpApiClient.Create<IMyWebApi>(config);
 ```
 ### 1.2 HttpApiConfig.FormatOptions
 当序列化一个多属性的模型时，FormatOptions可以约束DateTime类型的属性值转换为字符串的格式，也可以指定属性名是为CamelCase。
@@ -27,12 +27,12 @@ GlobalFilters用于添加全局过滤器，这些过滤器不需要使用硬编�
 * 1 创建接口实现类<br/>
 当调用WebApiClient.Create时，内部使用Emit创建接口的实现类，该实现类为接口的每个方法实现为：获取方法信息和调用参数值传给拦截器(IApiInterceptor)处理，Emit实现的c#代码表示如下：
 ```c#
-internal class UserApi : HttpApiClient, Demo.UserApi
+internal class IUserApi : HttpApiClient, Demo.IUserApi
 {
     private readonly MethodInfo[] apiMethods;
     private readonly IApiInterceptor interceptor;
 
-    public UserApi(IApiInterceptor interceptor1, MethodInfo[] infoArray1) : base(interceptor1)
+    public IUserApi(IApiInterceptor interceptor1, MethodInfo[] infoArray1) : base(interceptor1)
     {
         this.interceptor = interceptor1;
         this.apiMethods = infoArray1;
@@ -152,7 +152,7 @@ class SignFilter : ApiActionFilterAttribute
 }
 
 [SignFilter]
-public interface MyApi : IDisposable
+public interface IMyApi : IHttpApiClient
 {
     ...
 }
@@ -179,7 +179,7 @@ class GlobalFilter : IApiActionFilter
 // 通过配置项将全局过滤器传给MyWebApi实例
 var config = new HttpApiConfig();
 config.GlobalFilters.Add(new GlobalFilter());
-var myWebApi = HttpApiClient.Create<MyWebApi>(config);
+var client = HttpApiClient.Create<IMyWebApi>(config);
 ```
 
 ## 4. DataAnnotations
@@ -219,7 +219,7 @@ InvokeAsync()返回Task对象，实际是http请求的任务对象。一个ITask
 Retry本质上是对ITask的InvokeAsync的包装，实际思想是当符合某种条件时，就多调用一次InvokeAsync方法，达到重试提交请求的目的。
 Handle也是对ITask的InvokeAsync的包装，使用try catch对InvokeAsync方法封装为新的委托，当捕获到符合条件的异常类型时，就返回某种结果。
 ```c#
-var result = await myWebApi.TestAsync()
+var result = await client.TestAsync()
     .Retry(3, i => TimeSpan.FromSeconds(i))
     .WhenCatch<Exception>()
     .HandleAsDefaultWhenException();
