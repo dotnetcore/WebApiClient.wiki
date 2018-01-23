@@ -9,3 +9,5 @@
 * FormField和MulitpartText增加IgnoreWhenNull属性
 * 内部类的性能优化
 
+### 2018/01/23
+* 发现win7下netcore20使用请求压缩选项性能会下降3倍
