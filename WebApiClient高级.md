@@ -65,7 +65,7 @@ var config = new HttpApiConfig(new MyHttpClient());
 var client = HttpApiClient.Create<IMyWebApi>(config);
 ```
 
-如果是外部的HttpClientHandler实例，可以使用如下方式关联：
+如果是外部的HttpMessageHandler实例，可以使用如下方式关联：
 ```c#
 var httpClient = new WebApiClient.Defaults.HttpClient(handler);
 var config = new HttpApiConfig(httpClient);
