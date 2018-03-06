@@ -93,6 +93,7 @@ var config = new HttpApiConfig
 };
 var client = HttpApiClient.Create<IMyWebApi>(config);
 ```
+如果你需要使用其它第三方的json序列化库，可以实现IJsonFormatter接口，然后实例化设置到HttpApiConfig的JsonFormatter属性。
 
 ## 7. 扩展WebApiClient.Defaults.KeyValueFormatter
 WebApiClient.Defaults.KeyValueFormatter支持序列化以下类型：
