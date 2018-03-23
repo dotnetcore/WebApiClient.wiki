@@ -13,7 +13,7 @@ var userStr = await client.GetUserByAccountAsync("laojiu");
 client.Dispose();
 ```
 ### 1.2 使用[HttpHost]特性
-如果你有多个接口，而且都指向对一服务器，可以将请求的域名抽出来放到HttpHost特性，接口的代码如下：
+如果你有多个接口，而且都指向同一服务器，可以将请求的域名抽出来放到HttpHost特性，接口的代码如下：
 ```c#
 [HttpHost("http://www.mywebapi.com")]
 public interface IMyWebApi : IHttpApiClient
@@ -130,7 +130,7 @@ ITask<UserInfo> UpdateUserWithJsonAsync([JsonContent] UserInfo user);
 [HttpPost("/webapi/user")]
 ITask<UserInfo> UpdateUserWithXmlAsync([XmlContent] UserInfo user);
 ```
-如果你的UserInfo有DateTime类型的属性，你可以使用[JsonContent("时间格式")]来修饰接口参数，否则时间格式使用HttpApiConfig的DateTimeFormate。
+如果你的UserInfo有DateTime类型的属性，你可以使用[JsonContent("时间格式")]来修饰接口参数，否则时间格式使用HttpApiConfig.FormatOptions.DateTimeFormate。
 
 ### 3.4 提交原始的HttpContent
 ```c#
