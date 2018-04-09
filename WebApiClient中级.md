@@ -229,7 +229,7 @@ var result = await client.TestAsync()
 ### 5.4 ITask的RX
 在一些场景中，你可能不需要使用async/await异步编程方式，WebApiClient提供了Task对象转换为IObservable对象的扩展，使用方式如下：
 ```c#
-var result = await client.TestAsync()
+var subscribe = client.TestAsync()
     .Retry(3, i => TimeSpan.FromSeconds(i))
     .WhenCatch<Exception>()
     .HandleAsDefaultWhenException()
