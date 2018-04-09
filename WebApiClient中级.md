@@ -226,5 +226,18 @@ var result = await client.TestAsync()
 ```
 以上可以解读为，当遇到异常时，再重试请求，累计重试3次还是异常的话，处理为返回null值，期间总共最多请求了4次。
 
-### 5.4 同步请求
-HttpClient目前没提供任何的同步请求方法，所以WebApiClient的请求也是一样，如果遇到必须使用同步的场景，可以暂时使用 ITask.GetAwaiter().GetResult()方法等待结果。
+### 5.4 ITask的RX
+在一些场景中，你可能不需要使用async/await异步编程方式，WebApiClient提供了Task对象转换为IObservable对象的扩展，使用方式如下：
+```c#
+var result = await client.TestAsync()
+    .Retry(3, i => TimeSpan.FromSeconds(i))
+    .WhenCatch<Exception>()
+    .HandleAsDefaultWhenException()
+    .Subscribe(r =>
+    {
+        Console.WriteLine(r);
+    }, ex =>
+    {
+        Console.WriteLine(ex);
+    });
+```
