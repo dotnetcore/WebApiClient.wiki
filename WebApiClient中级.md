@@ -182,6 +182,55 @@ config.GlobalFilters.Add(new GlobalFilter());
 var client = HttpApiClient.Create<IMyWebApi>(config);
 ```
 
+### 3.4 自定义OAuth2全局过滤器
+可以继承OAuthTokenFilter这个抽象过滤过滤器，结合TokenClient实现符合自己的Token获取或自动刷新管理
+```c#
+/// <summary>
+/// auth2 token全局过滤器
+/// 用法：HttpApiConfig.GlobalFilters.Add( new TokenFilter() )
+/// </summary>
+class TokenFilter : OAuthTokenFilter
+{
+    private readonly ITokenApi tokenClient = TokenClient.GetClient(new Uri("http://localhost:5000/connect/token"));
+
+    /// <summary>
+    /// 获取client_id
+    /// </summary>
+    public string ClientId { get; private set; }
+
+    /// <summary>
+    /// 获取client_secret
+    /// </summary>
+    public string ClientSecret { get; private set; }
+
+    /// <summary>
+    /// OAuth授权的token过滤器
+    /// </summary>
+    /// <param name="client_id">客户端id</param>
+    /// <param name="client_secret">客户端密码</param>
+    public TokenFilter(string client_id, string client_secret)
+    {
+        this.ClientId = client_id;
+        this.ClientSecret = client_secret;
+    }
+
+    protected override async Task<TokenResult> RequestTokenResultAsync()
+    {
+        return await this.tokenClient.RequestClientCredentialsAsync(this.ClientId, this.ClientSecret);
+    }
+
+    protected override async Task<TokenResult> RequestRefreshTokenAsync(string refresh_token)
+    {
+        return await this.tokenClient.RequestRefreshTokenAsync(this.ClientSecret, refresh_token);
+    }
+}
+
+// 通过配置项将全局过滤器传给MyWebApi实例
+var config = new HttpApiConfig();
+config.GlobalFilters.Add(new TokenFilter ("client","secret"));
+var client = HttpApiClient.Create<IMyWebApi>(config);
+```
+
 ## 4. DataAnnotations
 在一些场景中，你的模型与服务需要的数据模块可能不是全部吻合，DataAnnotations的功能可以非常方便实现两者的对接，目前DataAnnotations只支持Json序列化和KeyValue序列化，xml序列化不受任何变化。
 ```c#
