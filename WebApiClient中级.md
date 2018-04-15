@@ -187,11 +187,11 @@ var client = HttpApiClient.Create<IMyWebApi>(config);
 ```c#
 /// <summary>
 /// auth2 token全局过滤器
-/// 用法：HttpApiConfig.GlobalFilters.Add( new TokenFilter() )
+/// 用法：HttpApiConfig.GlobalFilters.Add( new TokenFilter("your client id","client secret") )
 /// </summary>
 class TokenFilter : OAuthTokenFilter
 {
-    private readonly ITokenApi tokenClient = TokenClient.GetClient(new Uri("http://localhost:5000/connect/token"));
+    private readonly ITokenClient tokenClient = TokenClient.Get("http://localhost:5000/connect/token");
 
     /// <summary>
     /// 获取client_id
