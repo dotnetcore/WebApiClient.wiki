@@ -183,13 +183,13 @@ var client = HttpApiClient.Create<IMyWebApi>(config);
 ```
 
 ### 3.4 自定义OAuth2全局过滤器
-可以继承OAuthTokenFilter这个抽象过滤过滤器，结合TokenClient实现符合自己的Token获取或自动刷新管理
+可以继承AuthTokenFilter这个抽象过滤过滤器，结合TokenClient实现符合自己的Token获取或自动刷新管理
 ```c#
 /// <summary>
 /// auth2 token全局过滤器
 /// 用法：HttpApiConfig.GlobalFilters.Add( new TokenFilter("your client id","client secret") )
 /// </summary>
-class TokenFilter : OAuthTokenFilter
+class TokenFilter : AuthTokenFilter
 {
     private readonly ITokenClient tokenClient = TokenClient.Get("http://localhost:5000/connect/token");
 
