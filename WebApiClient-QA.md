@@ -13,5 +13,5 @@ Create方法在缺省HttpApiConfig参数的情况下，T类型接口继承了IDi
 ### 5 为什么不支持将接口的返回类型声明为Task对象而必须为Task<>或ITask<>？
 这个是设计的原因，不是技术原因，不管开发者关不关注返回值，Http在正常情况下必然有响应，如果你不关注结果的解析，应该声明为Task<HttpResponseMessage>，不去解析HttpResponseMessage就行。
 
-### 使用WebApiClient了，怎么下载文件？
+### 6 使用WebApiClient了，怎么下载文件？
 你应该将接口返回类型声明为ITask<HttpResponseMessage>，然后自己保存里面的流；或者使用ITask<HttpResponseMessage>的SaveAs()扩展方法保存为文件。
