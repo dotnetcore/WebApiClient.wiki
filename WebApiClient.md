@@ -15,3 +15,6 @@
 ### 2018/03
 * 高单元测试覆盖率
 * 迁移到.netcore社区组织
+
+### 2018/04
+* 支持.net core2.1的SocketsHttpHandler
