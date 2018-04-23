@@ -1,5 +1,5 @@
 ### 1 需要使用using (HttpApiClient.Create<T>())吗？
-一般情况下，应该使用单例模式来创建HttpApiClient，也就是说HttpApiClient的实例需要保存起来，直接不再利用（比如程序退出了），因为HttpApiClient支持并发，有些接口是有cookie衔接的，再说了创建HttpApiClient是有一点点性能损耗的。
+一般情况下，应该使用单例模式来创建HttpApiClient，也就是说HttpApiClient的实例需要保存起来，直到不再利用（比如程序退出了），因为HttpApiClient支持并发，有些接口是有cookie衔接的，再说了创建HttpApiClient是有一点点性能损耗的。
 
 ### 2 HttpApiClient.Create<T>的T接口为什么要继承IDisposable接口？
 Create方法在缺省HttpApiConfig参数的情况下，T类型接口继承了IDisposable，开发者才可以自主控制T接口实例的生命周期，如果Create方法创建HttpApiConfig参数，接口可以不用继承IDisposable。其实接口还可以继承IHttpApiClient，因为接口的HttpApiClient代理类本身就实现了IHttpApiClient接口。
@@ -15,3 +15,10 @@ Create方法在缺省HttpApiConfig参数的情况下，T类型接口继承了IDi
 
 ### 6 使用WebApiClient了，怎么下载文件？
 你应该将接口返回类型声明为ITask<HttpResponseMessage>，然后自己保存里面的流；或者使用ITask<HttpResponseMessage>的SaveAs()扩展方法保存为文件。
+
+### 7 接口返回类型除了声明为ITask<HttpResponseMessage>，还可以声明哪些抽象的返回类型？
+还可以声明为ITask<string>、ITask<Stream>和ITask<Byte[]>，这些都是抽象的返回类型。
+
+### 8 接口声明的参数可以为Object或某些类型的基类吗？
+可以这样声明，数据还是子类的，但xml序列化会有问题，一般情况下，建议严格按照服务器的具体类型来声明参数。
+
