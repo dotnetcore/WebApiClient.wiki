@@ -6,6 +6,7 @@ WebApiClient将System.Net.Http.HttpClient和IHttpHanlder包装为IHttpClient对�
 如果是外部的HttpMessageHandler实例，可以使用如下方式关联：
 ```c#
 var config = new HttpApiConfig(handler);
+// config.HttpClient.Handler.UseCookies = true; 这里可以设置外部Handler的属性
 var client = HttpApiClient.Create<IMyWebApi>(config);
 ```
 
