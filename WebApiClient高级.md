@@ -11,30 +11,17 @@ var client = HttpApiClient.Create<IMyWebApi>(config);
 ```
 
 ## 3. 扩展JsonFormatter
-WebApiClient.Defaults.JsonFormatter使用了json.net，每次序列化或反序列化时都会创建JsonSerializerSettings，可以派生WebApiClient.Defaults.JsonFormatter返回自定义的JsonSerializerSettings：
+HttpApiConfig的JsonFormatter属性，默认为WebApiClient.Defaults.JsonFormatter，目前可以派生WebApiClient.Defaults.JsonFormatter返回自定义的JsonSerializerSettings，开发者可以自己实例IJsonFormatter接口，值得注意的是，实现IJsonFormatter的时候需要考虑兼容DataAnnotations里面的几个特性。最后，实例化已扩展的IJsonFormatter实现类，赋值到HttpApiConfig：
 ```c#
-class MyJsonFormatter : WebApiClient.Defaults.JsonFormatter
-{
-    protected override JsonSerializerSettings CreateSerializerSettings()
-    {
-        return new JsonSerializerSettings
-        {
-            // your setting
-        };
-    }
-}
-
-
 var config = new HttpApiConfig
 {
     JsonFormatter = new MyJsonFormatter()
 };
 var client = HttpApiClient.Create<IMyWebApi>(config);
-```
-如果你需要使用其它第三方的json序列化库，可以实现IJsonFormatter接口，然后实例化设置到HttpApiConfig的JsonFormatter属性。
+``` 
 
-## 4. 扩展WebApiClient.Defaults.KeyValueFormatter
-WebApiClient.Defaults.KeyValueFormatter支持序列化以下类型：
+## 4. 扩展KeyValueFormatter
+HttpApiConfig的KeyValueFormatter属性，默认为WebApiClient.Defaults.KeyValueFormatter，目前支持序列化以下类型：
 * 常用简单类型及其空类型(byte、int、short、long、doublue、flout、string、decimal、DateTime、Guid、enum、Version和Uri)
 * 支持IEnumerable递归拆解，默认最多16层
 * KeyValuePair<,>的任意泛型
