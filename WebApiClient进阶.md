@@ -1,5 +1,6 @@
-## 1. HttpApiConfig的使用
-### 1.1 创建HttpApiConfig
+## 1. 了解HttpApiConfig
+HttpApiClient在创建接口动态代理类实例的时候，需要HttpApiConfig参数，默认不传就使用HttpApiConfig的默认实例，HttpApiConfig包含所有配置选项，包括Url配置、HttpClient配置、序列化工具配置、序列化格式配置、全局过滤器配置等。
+
 ```c#
 var config = new HttpApiConfig
 {
@@ -8,19 +9,8 @@ var config = new HttpApiConfig
 };
 var client = HttpApiClient.Create<IMyWebApi>(config);
 ```
-### 1.2 HttpApiConfig.FormatOptions
-当序列化一个多属性的模型时，FormatOptions可以约束DateTime类型的属性值转换为字符串的格式，也可以指定属性名是为CamelCase。
+HttpApiConfig的生命周期与和它相关的HttpApiClient生命周期一致， 以上代码 ，client.Dispose()和config.Dispose()的结果是一样的。
 
-### 1.3 HttpApiConfig.HttpClient
-首次获取HttpClient实例时，HttpClient的实例将被创建，HttpClient属性是一个IHttpClient接口，是对HttpClient对象的包装，它的Handler暴露出与HttpClient关联的HttpClientHandler对象。
-
-### 1.4 HttpApiConfig.GlobalFilters
-GlobalFilters用于添加全局过滤器，这些过滤器不需要使用硬编码修饰于接口，而是通过配置传输给接口的实例，适用于接口定义的项目和接口调用的项目分离开的项目结构。
-
-### 1.5 HttpApiConfig的生命周期
-* 在实例化HttpApiConfig之后，当不再使用时，应该显性地调用Dispose释放资源；
-* 对于1.1的例子，如果myWebApi实现了IDisposable接口，调用myWebApi.Dispose()也会将HttpApiConfig的HttpClient属性也释放；
-* 对于var myWebApi = HttpApiClient.Create<MyWebApi>()不传入config的，内部将自动创建一个config实例，与myWebApi关联，myWebApi.Dispose时，config实例也被释放，但外部是获取不到config实例的；
 
 ## 2.WebApiClient执行流程
 
@@ -34,51 +24,28 @@ IApiInterceptor收到方法的调用时，根据方法信息和参数值创建Ap
 
 ```c#
 /// <summary>
-/// 异步执行api
+/// 执行一次请求
 /// </summary>
-/// <param name="context">上下文</param>
 /// <returns></returns>
-public async Task<object> ExecuteAsync(ApiActionContext context)
+private async Task<TResult> RequestAsync()
 {
-    var apiAction = context.ApiActionDescriptor;
-    var globalFilters = context.HttpApiConfig.GlobalFilters;
-
-    foreach (var actionAttribute in apiAction.Attributes)
+    var context = new ApiActionContext
     {
-        await actionAttribute.BeforeRequestAsync(context);
-    }
+        ApiActionDescriptor = this.apiActionDescriptor,
+        HttpApiConfig = this.httpApiConfig,
+        RequestMessage = new HttpApiRequestMessage { RequestUri = this.httpApiConfig.HttpHost },
+        ResponseMessage = null,
+        Exception = null,
+        Result = null
+    };
 
-    foreach (var parameter in apiAction.Parameters)
-    {
-        foreach (var parameterAttribute in parameter.Attributes)
-        {
-            await parameterAttribute.BeforeRequestAsync(context, parameter);
-        }
-    }
+    await context.PrepareRequestAsync();
+    await context.ExecFiltersAsync(filter => filter.OnBeginRequestAsync);
 
-    foreach (var filter in globalFilters)
-    {
-        await filter.OnBeginRequestAsync(context);
-    }
+    var state = await context.ExecRequestAsync();
+    await context.ExecFiltersAsync(filter => filter.OnEndRequestAsync);
 
-    foreach (var filter in apiAction.Filters)
-    {
-        await filter.OnBeginRequestAsync(context);
-    }
-
-    await this.SendAsync(context);
-
-    foreach (var filter in globalFilters)
-    {
-        await filter.OnEndRequestAsync(context);
-    }
-
-    foreach (var filter in apiAction.Filters)
-    {
-        await filter.OnEndRequestAsync(context);
-    }
-
-    return await apiAction.Return.Attribute.GetTaskResult(context);
+    return state ? (TResult)context.Result : throw context.Exception;
 }
 ```
 
@@ -233,13 +200,10 @@ public class UserInfo
 ```
 
 ### 5. 了解ITask对象
-### 5.1 await ITask
-await ITask，实际是调用了ITask.GetAwaiter()方法，等于同于ITask.InvokeAsync().GetAwaiter()方法。所以await ITask等同于await ITask.InvokeAsync()
+WebApiClient支持接口返回类型为Task<>和ITask<>两种类型，一建议使ITask<>而不是Task<>，因为后者比前者多一些扩展功能，比如Retry和Handle功能，这些功能都是比较实用的。ITask<>和Task<>一样支持await关键字，同时可以使用InvokeAsync()方法返回一个Task<>对象，但一般很少这么做。
 
-### 5.2 ITask的InvokeAsync方法
-InvokeAsync()返回Task对象，实际是http请求的任务对象。一个ITask实例，可以多次调用InvokeAsync()方法，完成多次一模一样的请求。ITask的很多扩展，是对InvokeAsync方法调用的包装而得到。
 
-### 5.3 ITask的Retry和Handle
+### 5.1 ITask的Retry和Handle
 Retry本质上是对ITask的InvokeAsync的包装，实际思想是当符合某种条件时，就多调用一次InvokeAsync方法，达到重试提交请求的目的。
 Handle也是对ITask的InvokeAsync的包装，使用try catch对InvokeAsync方法封装为新的委托，当捕获到符合条件的异常类型时，就返回某种结果。
 ```c#
@@ -250,16 +214,10 @@ var result = await client.TestAsync()
 ```
 以上可以解读为，当遇到异常时，再重试请求，累计重试3次还是异常的话，处理为返回null值，期间总共最多请求了4次。
 
-### 5.4 ITask的RX
+### 5.2 ITask的RX
 在一些场景中，你可能不需要使用async/await异步编程方式，WebApiClient提供了Task对象转换为IObservable对象的扩展，使用方式如下：
 ```c#
 var subscribe = client.TestAsync()
     .ToObservable()
-    .Subscribe(r =>
-    {
-        Console.WriteLine(r);
-    }, ex =>
-    {
-        Console.WriteLine(ex);
-    });
+    .Subscribe(Console.WriteLine，Console.WriteLine);
 ```
