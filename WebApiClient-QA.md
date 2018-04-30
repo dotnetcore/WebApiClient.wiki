@@ -22,3 +22,5 @@ Create方法在缺省HttpApiConfig参数的情况下，T类型接口继承了IDi
 ### 8 接口声明的参数可以为Object或某些类型的基类吗？
 可以这样声明，数据还是子类的，但xml序列化会有问题，一般情况下，建议严格按照服务器的具体类型来声明参数。
 
+### 9 WebApiClient怎么使用同步请求
+WebApiClient是对HttpClient的封包，HttpClient没有提供相关的同步请求方法，所以WebApiClient也没有同步请求。
