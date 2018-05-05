@@ -11,7 +11,7 @@ var client = HttpApiClient.Create<IMyWebApi>(config);
 ```
 
 ## 3. 扩展JsonFormatter
-HttpApiConfig的JsonFormatter属性，默认为WebApiClient.Defaults.JsonFormatter，目前可以派生WebApiClient.Defaults.JsonFormatter返回自定义的JsonSerializerSettings，开发者可以自己实例IJsonFormatter接口，值得注意的是，实现IJsonFormatter的时候需要考虑兼容DataAnnotations里面的几个特性。最后，实例化已扩展的IJsonFormatter实现类，赋值到HttpApiConfig：
+HttpApiConfig的JsonFormatter属性，默认为WebApiClient.Defaults.JsonFormatter。你可以派生WebApiClient.Defaults.JsonFormatter，重写CreateSerializerSettings方法，修改返回的JsonSerializerSettings；也可以自己实现IJsonFormatter接口，需要注意的是，需要考虑兼容DataAnnotations里面的几个特性，最后，实例化自定义的IJsonFormatter实现类，赋值到HttpApiConfig：
 ```c#
 var config = new HttpApiConfig
 {
@@ -21,89 +21,7 @@ var client = HttpApiClient.Create<IMyWebApi>(config);
 ``` 
 
 ## 4. 扩展KeyValueFormatter
-HttpApiConfig的KeyValueFormatter属性，默认为WebApiClient.Defaults.KeyValueFormatter，目前支持序列化以下类型：
-* 常用简单类型及其空类型(byte、int、short、long、doublue、flout、string、decimal、DateTime、Guid、enum、Version和Uri)
-* 支持IEnumerable递归拆解，默认最多16层
-* KeyValuePair<,>的任意泛型
-* 多属性模型的第一层属性拆解
-
-如果你需要支持更多的类型，需要派生KeyValueFormatter增加功能:
-```c#
-class MyKeValueFormatter : WebApiClient.Defaults.KeyValueFormatter
-{
-    protected override IEnumerable<ConverterBase> GetConverters()
-    {
-        // 在原有转换器之前插入DynamicObjectConverter
-        var addin = new[] { new DynamicObjectConverter() };
-        return addin.Concat(base.GetConverters());
-    }
-}
-
-/// <summary>
-/// 表示动态类型转换器
-/// </summary>
-class DynamicObjectConverter : ConverterBase
-{
-    /// <summary>
-    /// 执行转换
-    /// </summary>
-    /// <param name="context">转换上下文</param>
-    /// <returns></returns>
-    public override IEnumerable<KeyValuePair<string, string>> Invoke(ConvertContext context)
-    {
-        var dynamicObject = context.Data as DynamicObject;
-        if (dynamicObject != null)
-        {
-            return from name in dynamicObject.GetDynamicMemberNames()
-                   let value = this.GetValue(dynamicObject, name)
-                   let ctx = new ConvertContext(name, value, context.Depths, context.Options)
-                   select ctx.ToKeyValuePair();
-        }
-
-        return this.Next.Invoke(context);
-    }
-
-    /// <summary>
-    /// 获取动态类型的值
-    /// </summary>
-    /// <param name="dynamicObject">实例</param>
-    /// <param name="name">名称</param>
-    /// <returns></returns>
-    private object GetValue(DynamicObject dynamicObject, string name)
-    {
-        object value;
-        var binder = new MemberBinder(name);
-        dynamicObject.TryGetMember(binder, out value);
-        return value;
-    }
-
-    /// <summary>
-    /// 表示成员值的获取绑定
-    /// </summary>
-    private class MemberBinder : GetMemberBinder
-    {
-        /// <summary>
-        /// 键的信息获取绑定
-        /// </summary>
-        /// <param name="key">键名</param>
-        public MemberBinder(string key)
-            : base(key, false)
-        {
-        }
-
-        /// <summary>
-        /// 在派生类中重写时，如果无法绑定目标动态对象，则执行动态获取成员操作的绑定
-        /// </summary>
-        /// <param name="target"></param>
-        /// <param name="errorSuggestion"></param>
-        /// <returns></returns>
-        public override DynamicMetaObject FallbackGetMember(DynamicMetaObject target, DynamicMetaObject errorSuggestion)
-        {
-            throw new NotImplementedException();
-        }
-    }
-}
-```
+HttpApiConfig的KeyValueFormatter属性，默认为WebApiClient.Defaults.KeyValueFormatter。KeyValueFormatter是由Json.net扩展实现，Json.net能序列化为Json的对象，都可以被KeyValueFormatter序列化为KeyValuePair<string,string>集合。有关KeyValueFormatter的相关扩展，实际上为Json.net的扩展，最常见的比如自定义JsonConverter。 
 
 ## 5. 扩展WebApiClient.Defaults.ApiInterceptor
 ApiInterceptor是默认实现的IApiInterceptor，用于拦截http接口的调用，通过实现IApiInterceptor接口或派生WebApiClient.Defaults.ApiInterceptor，可以加入自己的拦截逻辑：
