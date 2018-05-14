@@ -1,7 +1,7 @@
 ## 1. 设计一个Get请求接口
 ### 1.1 最简单的Get请求
 ```c#
-public interface IMyWebApi : IHttpApiClient
+public interface IMyWebApi : IHttpApi
 {
     // GET http://www.mywebapi.com/webapi/user?account=laojiu
     [HttpGet("http://www.mywebapi.com/webapi/user")]
@@ -16,7 +16,7 @@ client.Dispose();
 如果你有多个接口，而且都指向同一服务器，可以将请求的域名抽出来放到HttpHost特性，接口的代码如下：
 ```c#
 [HttpHost("http://www.mywebapi.com")]
-public interface IMyWebApi : IHttpApiClient
+public interface IMyWebApi : IHttpApi
 {
     // GET /webapi/user?account=laojiu
     [HttpGet("/webapi/user")]
@@ -27,7 +27,7 @@ public interface IMyWebApi : IHttpApiClient
 如果接口的返回内容是xml或json，你希望将它自动映射为强类型的模型，需要给接口打上对应的[XmlReturn]或[JsonResult]。实际上有一个[AutoReturn]，它会根据回复头标识，自动选择不同的转换器转换为TResult类型的结果，默认的，每个接口都使用了[AutoReturn]，除非给接口显性地给方法配置了[XmlReturn]或[JsonResult]。如果以上返回的userStr是UserInfo类型的xml或json文本，那么强类型的代码声明如下：
 ```c#
 [HttpHost("http://www.mywebapi.com")]
-public interface IMyWebApi : IHttpApiClient
+public interface IMyWebApi : IHttpApi
 {
     // GET /webapi/user?account=laojiu
     [HttpGet("/webapi/user")]    
@@ -36,7 +36,7 @@ public interface IMyWebApi : IHttpApiClient
 
 [HttpHost("http://www.mywebapi.com")]
 [JsonReturn] // 指明使用Json处理返回值为UserInfo类型
-public interface IMyWebApi : IHttpApiClient
+public interface IMyWebApi : IHttpApi
 {
     // GET /webapi/user?account=laojiu
     [HttpGet("/webapi/user")]    
@@ -159,7 +159,7 @@ var userStr = await client.GetUserByAccountAsync("laojiu");
 ### 4.2 每个请求接口的URL路径都是动态的
 有时，多个接口方法的全部URL都是运行时才确定的，这时，需要给每个接口做如下的调整，注意[Url]特性表示参数是请求的URL，要求必须放在第一个参数。：
 ```c#
-public interface IMyWebApi : IHttpApiClient
+public interface IMyWebApi : IHttpApi
 {
     // GET {URL}?account=laojiu
     [HttpGet]
@@ -169,7 +169,7 @@ public interface IMyWebApi : IHttpApiClient
 ### 4.3 相对路径某个分段动态
 有时，有些接口会将某个参数做路径的一个分段，比如`GET http://www.webapiclient.com/{account}`，这里的{account}是动态的，获取哪个账号的资料就填写哪个账号，可以如下设计接口
 ```c#
-public interface IMyWebApi : IHttpApiClient
+public interface IMyWebApi : IHttpApi
 {
     // GET http://www.webapiclient.com/laojiu
     [HttpGet("http://www.webapiclient.com/{account}"]
@@ -181,7 +181,7 @@ public interface IMyWebApi : IHttpApiClient
 
 ### 5.1 参数别名
 ```c#
-public interface IMyWebApi : IHttpApiClient
+public interface IMyWebApi : IHttpApi
 {
     // GET http://www.mywebapi.com/webapi/user?_name=laojiu
     [HttpGet("http://www.mywebapi.com/webapi/user")]
