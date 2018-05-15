@@ -5,8 +5,8 @@ WebApiClient将HttpClientHandler或SocketsHttpHandler实例包装为IHttpHanlder
 WebApiClient将System.Net.Http.HttpClient和IHttpHanlder包装为IHttpClient对象，默认的实现类为WebApiClient.Defaults.HttpClient。
 如果是外部的HttpMessageHandler实例，可以使用如下方式关联：
 ```c#
-var config = new HttpApiConfig(handler);
-// config.HttpClient.Handler.UseCookies = true; 这里可以设置外部Handler的属性
+var httpClient = new WebApiClient.Defaults.HttpClient(handler);
+var config = new HttpApiConfig(httpClient);
 var client = HttpApiClient.Create<IMyWebApi>(config);
 ```
 
