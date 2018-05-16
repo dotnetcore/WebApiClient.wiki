@@ -2,7 +2,7 @@
 一般情况下，应该使用单例模式来创建HttpApiClient，也就是说HttpApiClient的实例需要保存起来，直到不再利用（比如程序退出了），因为HttpApiClient支持并发，有些接口是有cookie衔接的，再说了创建HttpApiClient是有一点点性能损耗的。
 
 ### 2 `HttpApiClient.Create<T>`的T接口为什么要继承IHttpApi接口？
-一是为了方便生成接口的类；二是Create方法在缺省HttpApiConfig参数的情况下，T类型接口继承了IHttpApi，开发者才可以自主控制T接口实例的生命周期，其实接口还可以继承IHttpApiClient，因为接口的HttpApiClient代理类本身就实现了IHttpApiClient接口。
+一是为了方便WebApiClient库自动生成接口的代理类；二是Create方法在缺省HttpApiConfig参数的情况下，T类型接口继承了IHttpApi，开发者才可以自主控制T接口实例的生命周期，其实接口还可以继承IHttpApiClient，因为接口的HttpApiClient代理类本身就实现了IHttpApiClient接口。
 
 ### 3 `HttpApiClient.Create<T>`的T类型可以继承其它T1、T2等接口吗？
 可以，只有IHttpApiClient、IHttpApi、IDisposable是特殊接口，继承的其它接口都当作Api接口，需要注意的，对应方法的接口级特性，还是从定义方法的接口继承而来。
