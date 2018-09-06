@@ -14,7 +14,7 @@
 这个是设计的原因，不是技术原因，不管开发者关不关注返回值，Http在正常情况下必然有响应，如果你不关注结果的解析，应该声明为`Task<HttpResponseMessage>`，不去解析HttpResponseMessage就行。
 
 ### 6 使用WebApiClient了，怎么下载文件？
-你应该将接口返回类型声明为`ITask<HttpResponseMessage>`，然后自己保存里面的流；或者使用`ITask<HttpResponseMessage>`的SaveAs()扩展方法保存为文件。
+你应该将接口返回类型声明为`ITask<HttpResponseFile>`。
 
 ### 7 接口返回类型除了声明为`ITask<HttpResponseMessage>`，还可以声明哪些抽象的返回类型？
 还可以声明为`ITask<string>`、`ITask<Stream>`和`ITask<Byte[]>`，这些都是抽象的返回类型。
