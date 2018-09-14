@@ -21,6 +21,19 @@ public void ConfigureServices(IServiceCollection services)
 }
 ```
 
+或使用HttpClientFactory管理HttpClient的创建：
+```
+```c#
+// This method gets called by the runtime. Use this method to add services to the container.
+public void ConfigureServices(IServiceCollection services)
+{
+    services.AddHttpClient("IMyWebApi").AddTypedClient<IMyWebApi>((client, provider) =>
+    {
+        var httpApiConfig = new HttpApiConfig(client);        
+        return HttpApiClient.Create<IMyWebApi>(httpApiConfig);
+    });
+}
+```
 
 接收和使用IMyWebApi代理实例：
 ```c#
