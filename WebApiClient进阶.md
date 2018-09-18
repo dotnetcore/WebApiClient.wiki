@@ -127,13 +127,12 @@ var client = HttpApiClient.Create<IMyWebApi>(config);
 ### 3.4 自定义OAuth2全局过滤器
 可以继承AuthTokenFilter这个抽象过滤过滤器，结合TokenClient实现符合自己的Token获取或自动刷新管理
 ```c#
-/// <summary>
-/// auth2 token全局过滤器
-/// 用法：HttpApiConfig.GlobalFilters.Add( new TokenFilter("your client id","client secret") )
-/// </summary>
-class TokenFilter : AuthTokenFilter
+public class TokenFilter : AuthTokenFilter
 {
-    private readonly ITokenClient tokenClient = TokenClient.Get("http://localhost:5000/connect/token");
+    /// <summary>
+    /// 获取提供Token获取的Url节点
+    /// </summary>
+    public string TokenEndpoint { get; private set; }
 
     /// <summary>
     /// 获取client_id
@@ -148,28 +147,43 @@ class TokenFilter : AuthTokenFilter
     /// <summary>
     /// OAuth授权的token过滤器
     /// </summary>
+    /// <param name="tokenEndPoint">提供Token获取的Url节点</param>
     /// <param name="client_id">客户端id</param>
     /// <param name="client_secret">客户端密码</param>
-    public TokenFilter(string client_id, string client_secret)
+    public TokenFilter(string tokenEndPoint, string client_id, string client_secret)
     {
-        this.ClientId = client_id;
-        this.ClientSecret = client_secret;
+        this.TokenEndpoint = tokenEndPoint ?? throw new ArgumentNullException(nameof(tokenEndPoint));
+        this.ClientId = client_id ?? throw new ArgumentNullException(nameof(client_id));
+        this.ClientSecret = client_secret ?? throw new ArgumentNullException(nameof(client_secret));
     }
 
+    /// <summary>
+    /// 请求获取token
+    /// 可以使用TokenClient来请求
+    /// </summary>
+    /// <returns></returns>
     protected override async Task<TokenResult> RequestTokenResultAsync()
     {
-        return await this.tokenClient.RequestClientCredentialsAsync(this.ClientId, this.ClientSecret);
+        var tokenClient = new TokenClient(this.TokenEndpoint);
+        return await tokenClient.RequestClientCredentialsAsync(this.ClientId, this.ClientSecret);
     }
 
+    /// <summary>
+    /// 请求刷新token
+    /// 可以使用TokenClient来刷新
+    /// </summary>
+    /// <param name="refresh_token">获取token时返回的refresh_token</param>
+    /// <returns></returns>
     protected override async Task<TokenResult> RequestRefreshTokenAsync(string refresh_token)
     {
-        return await this.tokenClient.RequestRefreshTokenAsync(this.CliendId, this.ClientSecret, refresh_token);
+        var tokenClient = new TokenClient(this.TokenEndpoint);
+        return await tokenClient.RequestRefreshTokenAsync(this.ClientId, this.ClientSecret, refresh_token);
     }
 }
 
 // 通过配置项将全局过滤器传给MyWebApi实例
 var config = new HttpApiConfig();
-config.GlobalFilters.Add(new TokenFilter ("client","secret"));
+config.GlobalFilters.Add(new TokenFilter ("http://localhost/tokenEndpoint","client","secret"));
 var client = HttpApiClient.Create<IMyWebApi>(config);
 ```
 
