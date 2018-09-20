@@ -21,20 +21,6 @@ public void ConfigureServices(IServiceCollection services)
 }
 ```
 
-或使用HttpClientFactory管理HttpClient的创建：
-```
-```c#
-// This method gets called by the runtime. Use this method to add services to the container.
-public void ConfigureServices(IServiceCollection services)
-{
-    services.AddHttpClient("IMyWebApi").AddTypedClient<IMyWebApi>((client, provider) =>
-    {
-        var httpApiConfig = new HttpApiConfig(client);        
-        return HttpApiClient.Create<IMyWebApi>(httpApiConfig);
-    });
-}
-```
-
 接收和使用IMyWebApi代理实例：
 ```c#
 public class HomeController : Controller
@@ -55,20 +41,17 @@ public class HomeController : Controller
 ```
 
 ## 2. 包装外部HttpClient或HttpMessageHandler实例
-在一些开发环境中，我们可能会得到外部某个HttpMessageHandler或HttpClient实例，比如第三方提供的`DiscoveryHttpClientHandler`实例，使用包装方案，我们就可以使用WebApiClient的声明式接口来操作第三方的Handler实例。
+在一些开发环境中，我们可能会得到外部某个HttpMessageHandler或HttpClient实例，比如第HttpClient是由HttpClientFactory创建的，我们需要这些外部实例通过WebApiClient封装为声明式接口调用方式。
 
 ```c#
 // This method gets called by the runtime. Use this method to add services to the container.
 public void ConfigureServices(IServiceCollection services)
 {
-    // discoveryHttpClientHandler为第三方提供的HttpMessageHandler实例
-    var discoveryHttpClientHandler = new DiscoveryHttpClientHandler();
-    
-    // 在HttpApiConfig传入HttpMessageHandler
-    var config = new HttpApiConfig(discoveryHttpClientHandler);
-    
-    // 创建HttpApiClient时传入HttpApiConfig
-    services.AddSingleton(HttpApiClient.Create<IMyWebApi>(config));
+    services.AddHttpClient("IMyWebApi").AddTypedClient<IMyWebApi>((client, provider) =>
+    {
+        var httpApiConfig = new HttpApiConfig(client);        
+        return HttpApiClient.Create<IMyWebApi>(httpApiConfig);
+    });
 }
 ```
 
