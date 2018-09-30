@@ -40,9 +40,7 @@ public class HomeController : Controller
 }
 ```
 
-## 2. 包装外部HttpClient或HttpMessageHandler实例
-在一些开发环境中，我们可能会得到外部某个HttpMessageHandler或HttpClient实例，比如第HttpClient是由HttpClientFactory创建的，我们需要这些外部实例通过WebApiClient封装为声明式接口调用方式。
-
+## 2. 结合Asp.net的HttpClientFactory
 ```c#
 // This method gets called by the runtime. Use this method to add services to the container.
 public void ConfigureServices(IServiceCollection services)
