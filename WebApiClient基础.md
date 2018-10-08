@@ -15,7 +15,6 @@ var userStr = await client.GetUserByAccountAsync("laojiu");
 ```
 
 ### 1.2 使用[HttpHost]特性
-如果接口IMyWebApi有多个方法且都指向同一服务器，可以将请求的域名抽出来放到HttpHost特性，接口的代码如下：
 ```c#
 [HttpHost("http://www.mywebapi.com/")]
 public interface IMyWebApi : IHttpApi
@@ -25,12 +24,12 @@ public interface IMyWebApi : IHttpApi
     ITask<string> GetUserByAccountAsync(string account);
 }
 ```
+如果接口IMyWebApi有多个方法且都指向同一服务器，可以将请求的域名抽出来放到HttpHost特性。
 
 
 ### 1.3 响应的json/xml内容转换为强类型模型
 
 #### 1.3.1 隐式转换为强类型模型
-当方法的返回数据是UserInfo类型的json或xml文本，且响应的Content-Type为application/json或application/xml值时，方法的原有返回类型ITask<string>就可以声明为ITask<UserInfo>。
 ```c#
 [HttpHost("http://www.mywebapi.com/")]
 public interface IMyWebApi : IHttpApi
@@ -40,9 +39,10 @@ public interface IMyWebApi : IHttpApi
     ITask<UserInfo> GetUserByAccountAsync(string account);
 }
 ```
+当方法的返回数据是UserInfo类型的json或xml文本，且响应的Content-Type为application/json或application/xml值时，方法的原有返回类型ITask<string>就可以声明为ITask<UserInfo>。
+
 
 #### 1.3.2 显式转换为强类型模型
-当方法的返回数据是UserInfo类型的json或xml文本，但响应的Content-Type可能不是期望的application/json或application/xml值时，就需要显式声明[JsonReturn]或[XmlReturn]特性。
 ```c#
 [HttpHost("http://www.mywebapi.com/")]
 public interface IMyWebApi : IHttpApi
@@ -53,6 +53,7 @@ public interface IMyWebApi : IHttpApi
     ITask<UserInfo> GetUserByAccountAsync(string account);
 }
 ```
+当方法的返回数据是UserInfo类型的json或xml文本，但响应的Content-Type可能不是期望的application/json或application/xml值时，就需要显式声明[JsonReturn]或[XmlReturn]特性。
 
 
 ## 2.请求URL
@@ -75,7 +76,6 @@ public interface IMyWebApi : IHttpApi
 ```
 
 ### 2.3 动态URL
-如果请求的URL在运行时才确定，可以将请求Url作为一个参数，使用[Url]特性修饰这个参数并作为第一个参数：
 ```c#
 public interface IMyWebApi : IHttpApi
 {
@@ -88,6 +88,8 @@ public interface IMyWebApi : IHttpApi
     ITask<string> GetUserByAccountAsync([Url] string url, string account);
 }
 ```
+如果请求URL在运行时才确定，可以将请求URL作为一个参数，使用[Url]特性修饰这个参数并作为第一个参数。
+
 
 ### 2.4 Query参数
 #### 2.4.1 多个query参数平铺
@@ -153,20 +155,19 @@ ITask<UserInfo> AddUserWithJsonAsync([JsonContent] UserInfo user);
 [HttpPut("/webapi/user")]
 ITask<UserInfo> UpdateUserWithXmlAsync([XmlContent] UserInfo user);
 ```
-如果你的UserInfo有DateTime类型的属性，你可以使用[JsonContent("时间格式")]来修饰接口参数，否则时间格式使用HttpApiConfig.FormatOptions.DateTimeFormate。
+
 
 ### 3.2 使用x-www-form-urlencoded提交
-使用[FormContent]修饰强类型模型参数：
+* 使用[FormContent]修饰强类型模型参数
+* 使用[FormField]修饰简单类型参数
+
 ```c#
 // POST webapi/user  
 // Body Account=laojiu&Password=123456
 [HttpPost("webapi/user")]
-ITask<UserInfo> UpdateUserWithFormAsync([FormContent] UserInfo user);
-```
+ITask<UserInfo> UpdateUserWithFormAsync(
+    [FormContent] UserInfo user);
 
-
-使用[FormField]修饰简单类型参数：
-```c#
 // POST webapi/user  
 // Body Account=laojiu&Password=123456&fieldX=xxx
 [HttpPost("webapi/user")]
@@ -196,8 +197,6 @@ ITask<UserInfo> UpdateUserWithMulitpartAsync(
 
 
 ### 3.4 使用具体的HttpContent类型提交
-如果参数是类型是HttpContent类型的子类，如StringContent、ByteArrayContent、StreamContent、FormUrlEncodedContent等等，则可以直接做为参数，**但是必须放在其它参数的前面**：
-
 ```c#
 // POST webapi/user  
 // Body Account=laojiu&Password=123456
@@ -212,12 +211,13 @@ ITask<UserInfo> UpdateUserWithFormAsync(
     FormUrlEncodedContent user,
     [FormField] int age);
 ```
+如果参数是类型是HttpContent类型的子类，如StringContent、ByteArrayContent、StreamContent、FormUrlEncodedContent等等，则可以直接做为参数，**但是必须放在其它参数的前面**：
+
 
  
 ## 4. 参数别名或参数模型属性别名
 
 ### 4.1 参数别名
-参数account提交到服务器时使用的名称是_name：
 ```c#
 public interface IMyWebApi : IHttpApi
 {
@@ -227,9 +227,10 @@ public interface IMyWebApi : IHttpApi
         [AliasAs("_name")] string account);
 }
 ```
+参数account提交到服务器时使用的名称是_name。
+
 
 ### 4.2 参数模型属性别名
-属性Account提交到服务器时使用的名称是loginAccount：
 ```c#
 public class UserInfo
 {
@@ -239,6 +240,8 @@ public class UserInfo
     public string Password { get; set; }
 }
 ```
+属性Account提交到服务器时使用的名称是loginAccount。
+
 
 ## 5.特性的范围和优先级
 ### 5.1 特性的范围
@@ -248,7 +251,9 @@ public class UserInfo
 * 修饰参数时，表示参数的值将做为请求头的值，由调用者动态传入；
 
 ### 5.2 特性的优先级
-有些特性比如[AutoReturn]和[JsonReturn]，可以修饰于接口和方法，但特性的AllowMultiple为false，如果在接口级生明方法级[AutoReturn],在方法级上声明[JsonReturn]，此方法实际生效的是[JsonReturn]；再比如[Timeout]特性，如果在接口级声明[Timeout(5000)]在方法级声明[Timeout(10000)]，实际生效的是[Timeout(10000)]，总结如下：
-* AllowMultiple为false的同一个特性，方法级比接口级优先级高
-* AllowMultiple为false的不同类型的[ReturnAttribute]，方法级比接口级优先级高
+ 
+* 方法级比接口级优先级高； 
+*  AllowMultiple为true时，方法级和接口级都生效；
+* AllowMultiple为false时，方法级的生效，接口级的无效；
+
 
