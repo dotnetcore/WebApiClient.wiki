@@ -1,5 +1,5 @@
 ### 1 需要使用`using (HttpApiClient.Create<T>())`吗？
-一般情况下，应该使用单例模式来创建HttpApiClient，也就是说HttpApiClient的实例需要保存起来，直到不再利用（比如程序退出了）。但是你应该使用HttpApiFactory静态类替换HttpApiClient，从来不用自己管理这些HttpApiClient实例的生命周期。
+一般情况下，应该使用单例模式来创建HttpApiClient，也就是说HttpApiClient的实例需要保存起来，直到不再利用（比如程序退出了）。但是你应该使用HttpApiFactory静态类替换HttpApiClient，从而不用自己管理这些HttpApiClient实例的生命周期。
 
 ### 2 `HttpApiClient.Create<T>`的T接口为什么要继承IHttpApi接口？
 一是为了方便WebApiClient库自动生成接口的代理类；二是Create方法在缺省HttpApiConfig参数的情况下，T类型接口继承了IHttpApi，开发者才可以自主控制T接口实例的生命周期，其实接口还可以继承IHttpApiClient，因为接口的HttpApiClient代理类本身就实现了IHttpApiClient接口。
