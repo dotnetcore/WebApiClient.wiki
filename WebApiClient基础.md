@@ -11,7 +11,7 @@ public interface IMyWebApi : IHttpApi
 }
 
 var client = HttpApiClient.Create<IMyWebApi>();
-var userStr = await client.GetUserByAccountAsync("laojiu");
+var response = await client.GetUserByAccountAsync("laojiu");
 ```
 
 ### 1.2 使用[HttpHost]特性
