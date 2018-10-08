@@ -153,18 +153,18 @@ public interface IMyWebApi : IHttpApi
 // Startup.cs配置依赖注入
 public void ConfigureServices(IServiceCollection services)
 {
-    services.AddSingleton<IHttpApiFactory<IBaiduApi>, HttpApiFactory<IBaiduApi>>(p =>
+    services.AddSingleton<IHttpApiFactory<IMyWebApi>, HttpApiFactory<IMyWebApi>>(p =>
     {
-        return new HttpApiFactory<IBaiduApi>().ConfigureHttpApiConfig(c =>
+        return new HttpApiFactory<IMyWebApi>().ConfigureHttpApiConfig(c =>
         {
             c.HttpHost = new Uri("http://localhost:9999/");
             c.LoggerFactory = p.GetRequiredService<ILoggerFactory>();
         });
     });
 
-    services.AddTransient<IBaiduApi>(p =>
+    services.AddTransient<IMyWebApi>(p =>
     {
-        var factory = p.GetRequiredService<IHttpApiFactory<IBaiduApi>>();
+        var factory = p.GetRequiredService<IHttpApiFactory<IMyWebApi>>();
         return factory.CreateHttpApi();
     });
 }
