@@ -2,7 +2,6 @@
 ### 1.1 使用HttpApiClient静态类(不推荐)
 
 ```
-[HttpHost("http://www.mywebapi.com/")]
 public interface IMyWebApi : IHttpApi
 {
     [HttpGet("user/{id}")]
@@ -10,7 +9,12 @@ public interface IMyWebApi : IHttpApi
 }
 
 // 创建myWebApi
-this.myWebApi = HttpApiClient.Create<IMyWebApi>();
+var httpApiConfig = new HttpApiConfig
+{
+    HttpHost = new Uri("http://localhost:9999/"),
+    LoggerFactory = new LoggerFactory().AddConsole(),
+};
+this.myWebApi = HttpApiClient.Create<IMyWebApi>(httpApiConfig);
 
 
 // 调用http请求代码
@@ -22,7 +26,6 @@ var user = await this.myWebApi.GetUserAsync("id001");
 ### 1.2 使用HttpApiFactory静态类
 
 ```
-[HttpHost("http://www.mywebapi.com/")]
 public interface IMyWebApi : IHttpApi
 {
     [HttpGet("user/{id}")]
@@ -51,7 +54,6 @@ var user = await myWebApi.GetUserAsync("id001");
 
 ### 2.1 有HttpClientFactory
 ```
-[HttpHost("http://www.mywebapi.com/")]
 public interface IMyWebApi : IHttpApi
 {
     [HttpGet("user/{id}")]
@@ -98,7 +100,6 @@ public void ConfigureServices(IServiceCollection services)
 
 #### 2.2.1 `Asp.net MVC + Autofac`
 ```
-[HttpHost("http://www.mywebapi.com/")]
 public interface IMyWebApi : IHttpApi
 {
     [HttpGet("user/{id}")]
@@ -142,7 +143,6 @@ public class HomeController : Controller
 
 #### 2.2.2 `Asp.net Core`
 ```
-[HttpHost("http://www.mywebapi.com/")]
 public interface IMyWebApi : IHttpApi
 {
     [HttpGet("user/{id}")]
