@@ -7,7 +7,7 @@ public interface IMyWebApi : IHttpApi
 {
     // GET http://www.mywebapi.com/webapi/user?account=laojiu
     [HttpGet("http://www.mywebapi.com/webapi/user")]
-    ITask<string> GetUserByAccountAsync(string account);
+    ITask<HttpResponseMessage> GetUserByAccountAsync(string account);
 }
 
 var client = HttpApiClient.Create<IMyWebApi>();
@@ -21,7 +21,7 @@ public interface IMyWebApi : IHttpApi
 {
     // GET /webapi/user?account=laojiu
     [HttpGet("webapi/user")]
-    ITask<string> GetUserByAccountAsync(string account);
+    ITask<HttpResponseMessage> GetUserByAccountAsync(string account);
 }
 ```
 如果接口IMyWebApi有多个方法且都指向同一服务器，可以将请求的域名抽出来放到HttpHost特性。
@@ -39,7 +39,7 @@ public interface IMyWebApi : IHttpApi
     ITask<UserInfo> GetUserByAccountAsync(string account);
 }
 ```
-当方法的返回数据是UserInfo类型的json或xml文本，且响应的Content-Type为application/json或application/xml值时，方法的原有返回类型ITask<string>就可以声明为ITask<UserInfo>。
+当方法的返回数据是UserInfo类型的json或xml文本，且响应的Content-Type为application/json或application/xml值时，方法的原有返回类型ITask<HttpResponseMessage>就可以声明为ITask<UserInfo>。
 
 
 #### 1.3.2 显式转换为强类型模型
