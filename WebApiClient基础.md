@@ -328,7 +328,7 @@ ITask<UserInfo> UpdateWithJsonAsync(
 
 ### 6.3 两者同时验证
 
-对于5.2的例子，如果我们希望user参数值也不能为null，可以如下声明方法：
+对于上节的例子，如果我们希望user参数值也不能为null，可以如下声明方法：
 
 ```
 [HttpPut("webapi/user/UpdateWithJson")]
