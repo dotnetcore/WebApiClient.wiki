@@ -1,56 +1,254 @@
-## 1. IHttpHanlder接口
-WebApiClient将HttpMessageHandler类型包装为IHttpHanlder类型，提供统一的属性和方法。HttpMessageHandler的具体类型可能为HttpClientHandler、SocketsHttpHandler或DelegatingHandler，IHttpHanlder的SourceHandler属性为被包装的对象的本身。你可以从HttpApiConfig的HttpHandler属性获取IHttpHanlder实例，从而对其进行必要的一些设置。
- 
-## 2. IHttpClient
-从0.2.0版本开始，IHttpClient接口被移除，其默认实现类WebApiClient.Defaults.HttpClient也被移除。原来的HttpApiConfig的HttpClient属性从IHttpClient类型变为System.Net.Http.HttpClient类型，HttpApiConfig.HttpClient.Handler访问方式变为HttpApiConfig.HttpHandler。之所以这么变更，是因为HttpHanlder属性在实际应用当中很少访问到(目前只有[Header("Cookie","")和[Proxy]会访问到)，变更之后new HttpApiConfig(System.Net.Http.HttpClient)的性能得到很多改善，因为这一步已经不包含包装为IHttpHandler的逻辑。
+## 1 接口/方法过滤器
+> 接口过滤器的接口是IApiActionFilterAttribute，WebApiClient提供默认ApiActionFilterAttribute抽象基类，比从IApiActionFilterAttribute实现一个过滤器要简单得多。
 
-## 3. 扩展JsonFormatter
-HttpApiConfig的JsonFormatter属性，默认为WebApiClient.Defaults.JsonFormatter。你可以派生WebApiClient.Defaults.JsonFormatter，重写CreateSerializerSettings方法，修改返回的JsonSerializerSettings；也可以自己实现IJsonFormatter接口，需要注意的是，需要考虑兼容DataAnnotations里面的几个特性，最后，实例化自定义的IJsonFormatter实现类，赋值到HttpApiConfig：
+### 1.1 TraceFilterAttribute
+这是一个用于调试追踪的过滤器，可以将请求与响应内容写入统一日志，统一日志工厂需要在HttpApiConfig的LoggerFactory配置。
 ```c#
-var config = new HttpApiConfig
+HttpApiFactory.Add<IUserApi>().ConfigureHttpApiConfig(c =>
+{               
+    c.LoggerFactory = new LoggerFactory().AddConsole();
+});
+
+
+[TraceFilter] // 生产环境需要注释掉这个特性
+[HttpHost("http://localhost:9999/")] // HttpHost可以在Config传入覆盖
+public interface IUserApi : IHttpApi
 {
-    JsonFormatter = new MyJsonFormatter()
-};
-var client = HttpApiClient.Create<IMyWebApi>(config);
-``` 
-
-## 4. 扩展KeyValueFormatter
-HttpApiConfig的KeyValueFormatter属性，默认为WebApiClient.Defaults.KeyValueFormatter。KeyValueFormatter是由Json.net扩展实现，Json.net能序列化为Json的对象，都可以被KeyValueFormatter序列化为KeyValuePair<string,string>集合。有关KeyValueFormatter的相关扩展，实际上为Json.net的扩展，最常见的比如自定义JsonConverter。 
-
-## 5. 扩展WebApiClient.Defaults.ApiInterceptor
-ApiInterceptor是默认实现的IApiInterceptor，用于拦截http接口的调用，通过实现IApiInterceptor接口或派生WebApiClient.Defaults.ApiInterceptor，可以加入自己的拦截逻辑：
-```c#
-class MyApiInterceptor : WebApiClient.Defaults.ApiInterceptor
-{
-    public MyApiInterceptor(HttpApiConfig config)
-        : base(config)
-    {
-    }
-
-    public override object Intercept(object target, MethodInfo method, object[] parameters)
-    {
-        Console.WriteLine($"正在请求方法{method.Name}");
-        return base.Intercept(target, method, parameters);
-    }
-
-    protected override ApiActionDescriptor GetApiActionDescriptor(MethodInfo method, object[] parameters)
-    {
-        return base.GetApiActionDescriptor(method, parameters);
-    }
+    // GET {url}?account={account}&password={password}&something={something}
+    [HttpGet]
+    [Timeout(10 * 1000)] // 10s超时
+    Task<string> GetAboutAsync(
+        [Url] string url,
+        UserInfo user,
+        string something);
 }
+```
+> 请求之后控制台输出
+```c#
+info: IUserApi.GetAboutAsync[0]
+      [REQUEST] 2018-10-08 23:55:25.775
+      GET /webapi/user/about?Account=laojiu&password=123456&BirthDay=2018-01-01&Gender=1&something=somevalue HTTP/1.1
+      Host: localhost:9999
 
-var config = new HttpApiConfig();
-var apiInerceptor = new MyApiInterceptor(config);
-var client = HttpApiClient.Create(typeof(IMyWebApi), apiInerceptor) as IMyWebApi;
+      [RESPONSE] 2018-10-08 23:55:27.047
+      This is from NetworkSocket.Http
+
+      [TIMESPAN] 00:00:01.2722715
 ```
 
-## 6. 自定义业务异常、异常抛出和异常捕获处理
-WebApiClient是不带业务性质的http客户端库，对于实际项目应用中，你可能会将服务器的一些响应情况，归类为对应的业务异常，常见的有种方式：
-* 使用Http状态码来标记业务异常
-* 统一返回200状态，在回复内容使用自定义业务状态码
+### 1.2 自定义接口/方法过滤器
+```c#
+[SignFilter]
+public interface IUserApi : IHttpApiClient
+{
+    ...
+}
 
-不管是哪一种，客户端都需要根据不同的状态码执行一些业务规则逻辑，在WebApiClient使用中，可以将那些业务上任务异常的状态码转换为对应的自定义Exception，并抛出这些自定义Exception，将状态码转换为自定义的Exception，可以使用两种方式实现：
-* 继承ApiActionFilterAttribute创建一个Filter，重写OnEndRequestAsync方法，根据Http状态码或业务状态码创建自定义业务Exception并抛出，然后将Filter应用到全局过滤器或修饰在接口或修饰在接口的方法上。
-* 继承AutoReturnAttribute或ApiReturnAttribute，重写GetTaskResult方法，根据Http状态码或业务状态码创建自定义业务Exception并抛出，然后修饰在接口或修饰在接口的方法上。
 
-使用ITask<>的Retry扩展方法捕获自定义业务Exception并实现重试机制，使用ITask<>的Handle()扩展方法捕获自定义业务Exception实现返回指定值。
+class SignFilter : ApiActionFilterAttribute
+{
+    public override Task OnBeginRequestAsync(ApiActionContext context)
+    {
+        var sign = DateTime.Now.Ticks.ToString();
+        context.RequestMessage.AddUrlQuery("sign", sign);
+        return base.OnBeginRequestAsync(context);
+    }
+}
+```
+当我们需要为每个请求的url额外的动态添加一个叫sign的参数，这个sign可能和配置文件等有关系，而且每次都需要计算，就可以如上设计与应用一个SignFilter。
+
+
+## 2 全局过滤器
+> 全局过滤器的执行优先级比接口/方法级过滤器要高，且影响每个请求方法，其要求实现IApiActionFilter接口，并实例化添加到HttpApiConfig的GlobalFilters。
+
+### 2.1 自定义全局过滤器
+```c#
+class GlobalFilter : IApiActionFilter
+{
+    public Task OnBeginRequestAsync(ApiActionContext context)
+    {
+        if (context.ApiActionDescriptor.Member.IsDefined(typeof(MyCustomAttribute), true))
+        {
+            // do something
+        }
+        return Task.CompletedTask;
+    }
+
+    public Task OnEndRequestAsync(ApiActionContext context)
+    {
+        return Task.CompletedTask;
+    }
+}
+```
+
+> 配置GlobalFilter
+```c#
+HttpApiFactory.Add<IUserApi>().ConfigureHttpApiConfig(c =>
+{               
+    c.GlobalFilters.Add(new GlobalFilter()); 
+}); 
+```
+
+
+
+### 2.2 自定义OAuth2全局过滤器
+```c#
+/// <summary>
+/// 表示提供client_credentials方式的token过滤器
+/// </summary>
+public class TokenFilter : AuthTokenFilter
+{
+    /// <summary>
+    /// 获取提供Token获取的Url节点
+    /// </summary>
+    public string TokenEndpoint { get; private set; }
+
+    /// <summary>
+    /// 获取client_id
+    /// </summary>
+    public string ClientId { get; private set; }
+
+    /// <summary>
+    /// 获取client_secret
+    /// </summary>
+    public string ClientSecret { get; private set; }
+
+    /// <summary>
+    /// OAuth授权的token过滤器
+    /// </summary>
+    /// <param name="tokenEndPoint">提供Token获取的Url节点</param>
+    /// <param name="client_id">客户端id</param>
+    /// <param name="client_secret">客户端密码</param>
+    public TokenFilter(string tokenEndPoint, string client_id, string client_secret)
+    {
+        this.TokenEndpoint = tokenEndPoint ?? throw new ArgumentNullException(nameof(tokenEndPoint));
+        this.ClientId = client_id ?? throw new ArgumentNullException(nameof(client_id));
+        this.ClientSecret = client_secret ?? throw new ArgumentNullException(nameof(client_secret));
+    }
+
+    /// <summary>
+    /// 请求获取token
+    /// 可以使用TokenClient来请求
+    /// </summary>
+    /// <returns></returns>
+    protected override async Task<TokenResult> RequestTokenResultAsync()
+    {
+        var tokenClient = new TokenClient(this.TokenEndpoint);
+        return await tokenClient.RequestClientCredentialsAsync(this.ClientId, this.ClientSecret);
+    }
+
+    /// <summary>
+    /// 请求刷新token
+    /// 可以使用TokenClient来刷新
+    /// </summary>
+    /// <param name="refresh_token">获取token时返回的refresh_token</param>
+    /// <returns></returns>
+    protected override async Task<TokenResult> RequestRefreshTokenAsync(string refresh_token)
+    {
+        var tokenClient = new TokenClient(this.TokenEndpoint);
+        return await tokenClient.RequestRefreshTokenAsync(this.ClientId, this.ClientSecret, refresh_token);
+    }
+}
+```
+
+> 配置TokenFilter
+```c#
+HttpApiFactory.Add<IUserApi>().ConfigureHttpApiConfig(c =>
+{               
+    c.GlobalFilters.Add(new TokenFilter ("http://localhost/tokenEndpoint","client","secret"));
+}); 
+```
+
+
+
+## 3. 自定义特性
+> WebApiClient内置很多特性，包含接口级、方法级、参数级的，他们分别是实现了IApiActionAttribute接口、IApiActionFilterAttribute接口、IApiParameterAttribute接口、IApiParameterable接口和IApiReturnAttribute接口的一个或多个接口。
+
+### 3.1 自定义IApiParameterAttribute
+例如服务端要求使用x-www-form-urlencoded提交，由于接口设计不合理，目前要求是提交：fieldX= {X}的json文本&fieldY={Y}的json文本 这里{X}和{Y}都是一个多字段的Model，我们对应的接口是这样设计的：
+```c#
+[HttpHost("/upload")]
+ITask<bool> UploadAsync(
+      [FormField][AliasAs("fieldX")] string xJson,
+      [FormField][AliasAs("fieldY")] string yJson);
+```
+
+> 显然，我们接口参数为string类型的范围太广，没有约束性，我们希望是这样子
+
+```c#
+[HttpHost("/upload")]
+ITask<bool> UploadAsync([FormFieldJson] X fieldX, [FormFieldJson] Y fieldY);
+```
+
+> [FormFieldJson]将参数值序列化为Json并做为表单的一个字段内容
+
+```c#
+[AttributeUsage(AttributeTargets.Parameter, AllowMultiple = false)]
+class FormFieldJson: Attribute, IApiParameterAttribute
+{
+    public async Task BeforeRequestAsync(ApiActionContext context, ApiParameterDescriptor parameter)
+    {
+        var options = context.HttpApiConfig.FormatOptions;
+        var json = context.HttpApiConfig.JsonFormatter.Serialize(parameter.Value, options);
+        var fieldName = parameter.Name;
+        await context.RequestMessage.AddFormFieldAsync(fieldName, json);
+    }
+}
+```
+
+## 4. 异常处理和重试策略
+### 4.1 try catch异常处理
+```c#
+try
+{
+    var user = await userApi.GetByIdAsync("id001");
+    ...
+}
+catch (HttpStatusFailureException ex)
+{
+    var error = ex.ReadAsAsync<ErrorModel>();
+    ...
+}
+catch (HttpRequestException ex)
+{
+    ...
+}
+```
+### 4.2 Retry重试策略
+```c#
+try
+{
+    var user1 = await userApi
+        .GetByIdAsync("id001")
+        .Retry(3, i => TimeSpan.FromSeconds(i))
+        .WhenCatch<HttpStatusFailureException>();
+    ...
+}
+catch (HttpStatusFailureException ex)
+{
+    var error = ex.ReadAsAsync<ErrorModel>();
+    ...
+}
+catch (HttpRequestException ex)
+{
+    ...
+}
+catch(Exception ex)
+{
+    ...
+}
+```
+### 4.3 RX扩展
+在一些场景中，你可能不需要使用async/await异步编程方式，WebApiClient提供了Task对象转换为IObservable对象的扩展，使用方式如下：
+```c#
+var unSubscriber = userApi.GetByIdAsync("id001")
+    .Retry(3, i => TimeSpan.FromSeconds(i))     
+    .WhenCatch<HttpStatusFailureException>();
+    .ToObservable().Subscribe(result =>
+    {
+        ...
+    }, ex =>
+    {
+         ...
+    });
+```
