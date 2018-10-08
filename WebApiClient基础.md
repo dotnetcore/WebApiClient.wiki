@@ -32,11 +32,11 @@ public interface IMyWebApi : IHttpApi
 #### 1.3.1 隐式转换为强类型模型
 当方法的返回数据是UserInfo类型的json或xml文本，且响应的Content-Type为application/json或application/xml值时，方法的原有返回类型ITask<string>就可以声明为ITask<UserInfo>。
 ```c#
-[HttpHost("http://www.mywebapi.com")]
+[HttpHost("http://www.mywebapi.com/")]
 public interface IMyWebApi : IHttpApi
 {
     // GET /webapi/user?account=laojiu
-    [HttpGet("/webapi/user")]    
+    [HttpGet("webapi/user")]    
     ITask<UserInfo> GetUserByAccountAsync(string account);
 }
 ```
@@ -44,11 +44,11 @@ public interface IMyWebApi : IHttpApi
 #### 1.3.2 显式转换为强类型模型
 当方法的返回数据是UserInfo类型的json或xml文本，但响应的Content-Type可能不是期望的application/json或application/xml值时，就需要显式声明[JsonReturn]或[XmlReturn]特性。
 ```c#
-[HttpHost("http://www.mywebapi.com")]
+[HttpHost("http://www.mywebapi.com/")]
 public interface IMyWebApi : IHttpApi
 {
     // GET /webapi/user?account=laojiu
-    [HttpGet("/webapi/user")]  
+    [HttpGet("webapi/user")]  
     [JsonReturn] // 指明使用Json处理返回值为UserInfo类型
     ITask<UserInfo> GetUserByAccountAsync(string account);
 }
@@ -93,7 +93,7 @@ public interface IMyWebApi : IHttpApi
 #### 2.4.1 多个query参数平铺
 ```c#
 // GET /webapi/user?account=laojiu&password=123456
-[HttpGet("/webapi/user")]
+[HttpGet("webapi/user")]
 ITask<UserInfo> GetUserAsync(string account, string password);
 ```
 
@@ -145,12 +145,12 @@ ITask<UserInfo> GetUserAsync(
 ```c#
 // POST webapi/user  
 // Body user的json文本
-[HttpPost("/webapi/user")]
-ITask<UserInfo> UpdateUserWithJsonAsync([JsonContent] UserInfo user);
+[HttpPost("webapi/user")]
+ITask<UserInfo> AddUserWithJsonAsync([JsonContent] UserInfo user);
 
-// POST webapi/user  
+// PUT webapi/user  
 // Body user的xml文本
-[HttpPost("/webapi/user")]
+[HttpPut("/webapi/user")]
 ITask<UserInfo> UpdateUserWithXmlAsync([XmlContent] UserInfo user);
 ```
 如果你的UserInfo有DateTime类型的属性，你可以使用[JsonContent("时间格式")]来修饰接口参数，否则时间格式使用HttpApiConfig.FormatOptions.DateTimeFormate。
@@ -169,7 +169,7 @@ ITask<UserInfo> UpdateUserWithFormAsync([FormContent] UserInfo user);
 ```c#
 // POST webapi/user  
 // Body Account=laojiu&Password=123456&fieldX=xxx
-[HttpPost("/webapi/user")]
+[HttpPost("webapi/user")]
 ITask<UserInfo> UpdateUserWithFormAsync(
     [FormContent] UserInfo user, 
     [FormField] string fieldX);
@@ -183,7 +183,7 @@ ITask<UserInfo> UpdateUserWithFormAsync(
 
 ```c#
 // POST webapi/user  
-[HttpPost("/webapi/user")]
+[HttpPost("webapi/user")]
 ITask<UserInfo> UpdateUserWithMulitpartAsync([MulitpartContent] UserInfo user);
 
 // POST webapi/user  
@@ -201,13 +201,13 @@ ITask<UserInfo> UpdateUserWithMulitpartAsync(
 ```c#
 // POST webapi/user  
 // Body Account=laojiu&Password=123456
-[HttpPost("/webapi/user")]
+[HttpPost("webapi/user")]
 ITask<UserInfo> UpdateUserWithFormAsync(
     FormUrlEncodedContent user);
 
 // POST webapi/user  
 // Body Account=laojiu&Password=123456&age=18
-[HttpPost("/webapi/user")]
+[HttpPost("webapi/user")]
 ITask<UserInfo> UpdateUserWithFormAsync(
     FormUrlEncodedContent user,
     [FormField] int age);
