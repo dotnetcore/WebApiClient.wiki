@@ -1,26 +1,23 @@
-### 1 需要使用`using (HttpApiClient.Create<T>())`吗？
-一般情况下，应该使用单例模式来创建HttpApiClient，也就是说HttpApiClient的实例需要保存起来，直到不再利用（比如程序退出了）。但是你应该使用HttpApiFactory静态类替换HttpApiClient，从而不用自己管理这些HttpApiClient实例的生命周期。
+### 1 声明的http接口为什么要继承IHttpApi接口？
+一是为了方便WebApiClient库自动生成接口的代理类，相当用于标记作用；二是继承了IHttpApi接口，http接口代理类实例就有Dispose方法。
 
-### 2 `HttpApiClient.Create<T>`的T接口为什么要继承IHttpApi接口？
-一是为了方便WebApiClient库自动生成接口的代理类；二是Create方法在缺省HttpApiConfig参数的情况下，T类型接口继承了IHttpApi，开发者才可以自主控制T接口实例的生命周期，其实接口还可以继承IHttpApiClient，因为接口的HttpApiClient代理类本身就实现了IHttpApiClient接口。
+### 2 http接口可以继承其它http接口吗？
+可以继承，父接口的相关方法也都当作Api方法，需要注意的是，父接口的方法的接口级特性将失效，而是应用了子接口的接口级特性，所以为了方便理解，最好不要这样继承。
 
-### 3 `HttpApiClient.Create<T>`的T类型可以继承其它T1、T2等接口吗？
-可以，只有IHttpApiClient、IHttpApi、IDisposable是特殊接口，继承的其它接口都当作Api接口，需要注意的，对应方法的接口级特性，还是从定义方法的接口继承而来。
-
-### 4 使用`[ProxyAttribute(host,port)]`代理特性前，怎么验证代理的有效性？
+### 3 使用`[ProxyAttribute(host,port)]`代理特性前，怎么验证代理的有效性？
 可以使用ProxyValidator对象的Validate方法来验证代理的有效性。
 
-### 5 为什么不支持将接口的返回类型声明为Task对象而必须为`Task<>`或`ITask<>`？
-这个是设计的原因，不是技术原因，不管开发者关不关注返回值，Http在正常情况下必然有响应，如果你不关注结果的解析，应该声明为`Task<HttpResponseMessage>`，不去解析HttpResponseMessage就行。
+### 4 为什么不支持将接口方法的返回类型声明为Task对象而必须为`Task<>`或`ITask<>`？
+这个是设计的原则，因为不管开发者关不关注返回值，Http请求要么有响应要么抛出异常，如果你不关注结果的解析，可以声明为`Task<HttpResponseMessage>`而不去解析HttpResponseMessage就可以。
 
-### 6 使用WebApiClient了，怎么下载文件？
+### 5 使用WebApiClient怎么下载文件？
 你应该将接口返回类型声明为`ITask<HttpResponseFile>`。
 
-### 7 接口返回类型除了声明为`ITask<HttpResponseMessage>`，还可以声明哪些抽象的返回类型？
+### 6 接口返回类型除了声明为`ITask<HttpResponseMessage>`，还可以声明哪些抽象的返回类型？
 还可以声明为`ITask<string>`、`ITask<Stream>`和`ITask<Byte[]>`，这些都是抽象的返回类型。
 
-### 8 接口声明的参数可以为Object或某些类型的基类吗？
+### 7 接口声明的参数可以为Object或某些类型的基类吗？
 可以这样声明，数据还是子类的，但xml序列化会有问题，一般情况下，建议严格按照服务器的具体类型来声明参数。
 
-### 9 WebApiClient怎么使用同步请求
-WebApiClient是对HttpClient的封包，HttpClient没有提供相关的同步请求方法，所以WebApiClient也没有同步请求。
+### 8 WebApiClient怎么使用同步请求
+WebApiClient是对HttpClient的封包，HttpClient没有提供相关的同步请求方法，所以WebApiClient也没有同步请求，不正确的阻塞ITask和Task返回值，在一些环境下很容易死锁。
