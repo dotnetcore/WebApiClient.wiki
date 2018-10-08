@@ -54,7 +54,7 @@ var user = await myWebApi.GetUserAsync("id001");
 
  
 ## 2. 有依赖注入的环境
-除了可以像上面使用HttpApiFactory静态类之外，WebApiClient还提供IHttpApiFactory<>和HttpApiFactory<>类型，很容易应用于各种有依赖注入的环境，在服务里面获取到IMyWebApi的实例，而创建IMyWebApi实例的工作留给依赖注入组件来完成。
+> 除了可以像上面使用HttpApiFactory静态类之外，WebApiClient还提供IHttpApiFactory<>和HttpApiFactory<>类型，很容易应用于各种有依赖注入的环境，在服务里面获取到IMyWebApi的实例，而创建IMyWebApi实例的工作留给依赖注入组件来完成。
 
 
 ### 2.1 `Asp.net MVC + Autofac`
