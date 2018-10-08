@@ -39,7 +39,7 @@ public interface IMyWebApi : IHttpApi
     ITask<UserInfo> GetUserByAccountAsync(string account);
 }
 ```
-当方法的返回数据是UserInfo类型的json或xml文本，且响应的Content-Type为application/json或application/xml值时，方法的原有返回类型ITask<HttpResponseMessage>就可以声明为ITask<UserInfo>。
+当方法的返回数据是UserInfo类型的json或xml文本，且响应的Content-Type为application/json或application/xml值时，方法的原有返回类型ITask(Of HttpResponseMessage)就可以声明为ITask(Of UserInfo)。
 
 
 #### 1.3.2 显式转换为强类型模型
@@ -304,7 +304,7 @@ public class UserInfo
 ITask<HttpResponseMessage> GetByIdAsync(
     [Required, StringLength(10)] string id);
 ```
-id的参数要求必填且最大长度为10的字符串,否则抛出ValidationException的异常。
+id的参数要求必填且最大长度为10的字符串，否则抛出ValidationException的异常。
 
 ### 6.2 参数的属性值验证
 ```
