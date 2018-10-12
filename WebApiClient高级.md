@@ -1,15 +1,12 @@
-## 1 接口/方法过滤器
-> 接口过滤器的接口是IApiActionFilterAttribute，WebApiClient提供默认ApiActionFilterAttribute抽象基类，比从IApiActionFilterAttribute实现一个过滤器要简单得多。
+## 1 过滤器
+> 过滤器的接口是IApiActionFilterAttribute，WebApiClient提供默认ApiActionFilterAttribute抽象基类，比从IApiActionFilterAttribute实现一个过滤器要简单得多。
 
 ### 1.1 TraceFilterAttribute
 这是一个用于调试追踪的过滤器，可以将请求与响应内容写入统一日志，统一日志工厂需要在HttpApiConfig的LoggerFactory配置。
+
+> 接口或方法使用[TraceFilter]
+
 ```c#
-HttpApiFactory.Add<IUserApi>().ConfigureHttpApiConfig(c =>
-{               
-    c.LoggerFactory = new LoggerFactory().AddConsole();
-});
-
-
 [TraceFilter] // 生产环境需要注释掉这个特性
 [HttpHost("http://localhost:9999/")] // HttpHost可以在Config传入覆盖
 public interface IUserApi : IHttpApi
@@ -23,7 +20,9 @@ public interface IUserApi : IHttpApi
         string something);
 }
 ```
-> 请求之后控制台输出
+
+> 请求之后输出请求信息
+
 ```c#
 info: IUserApi.GetAboutAsync[0]
       [REQUEST] 2018-10-08 23:55:25.775
@@ -36,10 +35,10 @@ info: IUserApi.GetAboutAsync[0]
       [TIMESPAN] 00:00:01.2722715
 ```
 
-### 1.2 自定义接口/方法过滤器
+### 1.2 自定义过滤器
 ```c#
 [SignFilter]
-public interface IUserApi : IHttpApiClient
+public interface IUserApi : IHttpApi
 {
     ...
 }
@@ -63,29 +62,27 @@ class SignFilter : ApiActionFilterAttribute
 
 ### 2.1 自定义全局过滤器
 ```c#
-class GlobalFilter : IApiActionFilter
+class MyGlobalFilter : IApiActionFilter
 {
     public Task OnBeginRequestAsync(ApiActionContext context)
     {
-        if (context.ApiActionDescriptor.Member.IsDefined(typeof(MyCustomAttribute), true))
-        {
-            // do something
-        }
+        // do something
         return Task.CompletedTask;
     }
 
     public Task OnEndRequestAsync(ApiActionContext context)
     {
+        // do something
         return Task.CompletedTask;
     }
 }
 ```
 
-> 配置GlobalFilter
+> 添加到GlobalFilters
 ```c#
 HttpApiFactory.Add<IUserApi>().ConfigureHttpApiConfig(c =>
 {               
-    c.GlobalFilters.Add(new GlobalFilter()); 
+    c.GlobalFilters.Add(new MyGlobalFilter()); 
 }); 
 ```
 
@@ -151,11 +148,13 @@ public class TokenFilter : AuthTokenFilter
 }
 ```
 
-> 配置TokenFilter
+> 添加到GlobalFilters
+
 ```c#
 HttpApiFactory.Add<IUserApi>().ConfigureHttpApiConfig(c =>
 {               
-    c.GlobalFilters.Add(new TokenFilter ("http://localhost/tokenEndpoint","client","secret"));
+    var tokenFilter = new TokenFilter ("http://localhost/tokenEndpoint","client","secret");
+    c.GlobalFilters.Add(tokenFilter);
 }); 
 ```
 
