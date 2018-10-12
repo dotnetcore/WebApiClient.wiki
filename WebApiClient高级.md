@@ -7,8 +7,7 @@
 > 接口或方法使用[TraceFilter]
 
 ```c#
-[TraceFilter] // 生产环境需要注释掉这个特性
-[HttpHost("http://localhost:9999/")] // HttpHost可以在Config传入覆盖
+[TraceFilter] 
 public interface IUserApi : IHttpApi
 {
     // GET {url}?account={account}&password={password}&something={something}
@@ -19,6 +18,15 @@ public interface IUserApi : IHttpApi
         UserInfo user,
         string something);
 }
+```
+
+> 配置统一日志工厂
+
+```c#
+HttpApiFactory.Add<IUserApi>().ConfigureHttpApiConfig(c =>
+{
+    c.LoggerFactory = new LoggerFactory().AddConsole();
+});
 ```
 
 > 请求之后输出请求信息
@@ -58,7 +66,7 @@ class SignFilter : ApiActionFilterAttribute
 
 
 ## 2 全局过滤器
-> 全局过滤器的执行优先级比接口/方法级过滤器要高，且影响每个请求方法，其要求实现IApiActionFilter接口，并实例化添加到HttpApiConfig的GlobalFilters。
+> 全局过滤器的执行优先级比非全局过滤器的要高，且影响全部的请求方法，其要求实现IApiActionFilter接口，并实例化添加到HttpApiConfig的GlobalFilters。像[TraceFilter]等一般过滤器，也是实现了IApiActionFilter接口，也可以添加到GlobalFilters作为全局过滤器。
 
 ### 2.1 自定义全局过滤器
 ```c#
