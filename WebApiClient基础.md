@@ -185,7 +185,8 @@ ITask<UserInfo> UpdateUserWithFormAsync(
 ```c#
 // POST webapi/user  
 [HttpPost("webapi/user")]
-ITask<UserInfo> UpdateUserWithMulitpartAsync([MulitpartContent] UserInfo user);
+ITask<UserInfo> UpdateUserWithMulitpartAsync(
+    [MulitpartContent] UserInfo user);
 
 // POST webapi/user  
 [HttpPost("/webapi/user")]
@@ -299,7 +300,8 @@ public class UserInfo
 > 这些验证特性都有相同的基类`ValidationAttribute`，命名空间为`System.ComponentModel.DataAnnotations`，由netfx或corefx提供。
 
 ### 6.1 参数值的验证
-```
+
+```c#
 [HttpGet("webapi/user/GetById/{id}")]
 ITask<HttpResponseMessage> GetByIdAsync(
     [Required, StringLength(10)] string id);
@@ -307,7 +309,8 @@ ITask<HttpResponseMessage> GetByIdAsync(
 id的参数要求必填且最大长度为10的字符串，否则抛出ValidationException的异常。
 
 ### 6.2 参数的属性值验证
-```
+
+```c#
 public class UserInfo
 {
     [Required]
@@ -330,7 +333,7 @@ ITask<UserInfo> UpdateWithJsonAsync(
 
 对于上节的例子，如果我们希望user参数值也不能为null，可以如下声明方法：
 
-```
+```c#
 [HttpPut("webapi/user/UpdateWithJson")]
 ITask<UserInfo> UpdateWithJsonAsync(
     [Required, JsonContent] UserInfo user);
