@@ -225,8 +225,8 @@ ITask<UserInfo> UpdateUserWithFormAsync(
 ```c#
 public interface IMyWebApi : IHttpApi
 {
-    [HttpPatch("http://www.mywebapi.com/webapi/user")]
-    Task<string> PatchAsync(JsonPatchDocument<UserInfo> doc);
+    [HttpPatch("webapi/user")]
+    Task<UserInfo> PatchAsync(string id, JsonPatchDocument<UserInfo> doc);
 }
 
 
@@ -234,22 +234,16 @@ var doc = new JsonPatchDocument<UserInfo>();
 doc.Replace(item => item.Account, "laojiu");
 doc.Replace(item => item.Email, "laojiu@qq.com");
 var client = HttpApiClient.Create<IMyWebApi>();
-await client.PatchAsync(doc);
+await client.PatchAsync("id001", doc);
 ```
 
 #### 4.2  `Asp.net 服务端例子`
 ```c#
 [HttpPatch]
-public UserInfo Patch([FromBody] JsonPatchDocument<UserInfo> doc)
+public async Task<UserInfo> Patch(string id, [FromBody] JsonPatchDocument<UserInfo> doc)
 {
     // 此处user是从db查询获得
-    var user = new UserInfo
-    {
-        Account = "_Account",
-        Password = "_Password",
-        Email = "_Email"
-    };
-
+    var user = await GetUserInfoFromDbAsync(id);
     doc.ApplyTo(user);
     return user;
 }
