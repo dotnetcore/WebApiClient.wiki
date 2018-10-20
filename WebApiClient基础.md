@@ -55,6 +55,17 @@ public interface IMyWebApi : IHttpApi
 ```
 当方法的返回数据是UserInfo类型的json或xml文本，但响应的Content-Type可能不是期望的application/json或application/xml值时，就需要显式声明[JsonReturn]或[XmlReturn]特性。
 
+### 1.4 请求取消令牌参数CancellationToken 
+```c#
+[HttpHost("http://www.mywebapi.com/")]
+public interface IMyWebApi : IHttpApi
+{
+    // GET /webapi/user?account=laojiu
+    [HttpGet("webapi/user")]     
+    ITask<UserInfo> GetUserByAccountAsync(string account, CancellationToken token);
+}
+```
+CancellationToken.None表示永不取消；创建一个CancellationTokenSource，可以提供一个CancellationToken。
 
 ## 2.请求URL
 ### 2.1 URL的格式
