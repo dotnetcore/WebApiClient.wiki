@@ -88,7 +88,7 @@ public interface IMyWebApi : IHttpApi
     ITask<string> GetUserByAccountAsync([Url] string url, string account);
 }
 ```
-如果请求URL在运行时才确定，可以将请求URL作为一个参数，使用[Url]特性修饰这个参数并作为第一个参数。
+如果请求URL在运行时才确定，可以将请求URL作为一个参数，使用[Url]特性修饰这个参数并作为第一个参数。`注意：`**v0.2.4版本开始推荐使用UriAttribute**
 
 
 ### 2.4 Query参数
