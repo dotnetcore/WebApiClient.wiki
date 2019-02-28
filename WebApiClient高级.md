@@ -30,6 +30,11 @@ HttpApiFactory.Add<IUserApi>().ConfigureHttpApiConfig(c =>
 ```
 
 > 请求之后输出请求信息
+```
+var userApi = HttpApiFactory.Create<IUserApi>();
+var about = await userApi
+    .GetAboutAsync("webapi/user/about", user, "somevalue");
+```
 
 ```c#
 info: IUserApi.GetAboutAsync[0]
