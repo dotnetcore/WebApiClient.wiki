@@ -363,7 +363,7 @@ ITask<UserInfo> UpdateWithJsonAsync(
 > 本示例的接口为swagger官方的v2/swagger.json，参见[swagger官网接口](https://petstore.swagger.io/?_ga=2.256043403.1861124499.1544669410-942465892.1523494886)，对于swagger文档，可以使用[WebApiClient.Tools.Swagger](https://github.com/xljiulang/WebApiClient.Tools)工具生成客户端代码。
 
 ### 8.1 IPetApi
-```
+```c#
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -455,7 +455,7 @@ namespace petstore.swagger
 ```
 
 ### 8.2 IUserApi
-```
+```c#
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
