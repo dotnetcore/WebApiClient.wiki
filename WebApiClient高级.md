@@ -76,15 +76,22 @@ var about = await userApi
 ```
 
 ```c#
-info: IUserApi.GetAboutAsync[0]
-      [REQUEST] 2018-10-08 23:55:25.775
-      GET /webapi/user/about?Account=laojiu&password=123456&BirthDay=2018-01-01&Gender=1&something=somevalue HTTP/1.1
-      Host: localhost:9999
+IUserApi.GetAboutAsync
+[REQUEST] 2019-03-26 13:14:25.784
+GET /webapi/user/about?Account=laojiu&password=123456&BirthDay=2018-01-01&Gender=1&something=somevalue HTTP/2.0
+Host: localhost:9999
+Accept: application/json; q=0.9,application/xml; q=0.8,application/bson; q=0.7,*/*; q=0.1
 
-      [RESPONSE] 2018-10-08 23:55:27.047
-      This is from NetworkSocket.Http
 
-      [TIMESPAN] 00:00:01.2722715
+[RESPONSE] 2019-03-26 13:14:25.983
+HTTP/1.1 200 OK
+Date: Tue, 26 Mar 2019 05:14:25 GMT
+Server: NetworkSocket
+Content-Type: text/html; charset=utf-8
+Content-Length: 31
+
+This is from NetworkSocket.Http
+[TIMESPAN] 00:00:00.2010115
 ```
 
 
