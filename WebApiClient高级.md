@@ -48,7 +48,47 @@ info: IUserApi.GetAboutAsync[0]
       [TIMESPAN] 00:00:01.2722715
 ```
 
-### 1.2 自定义过滤器
+
+### 1.2 DebugFilterAttribute
+这是一个用于调试的过滤器，可以将请求与响应内容写入System.Diagnostics.Debug.Listeners 集合中的跟踪侦听器。
+
+> 接口或方法使用[DebugFilter]
+
+```c#
+[DebugFilter] 
+public interface IUserApi : IHttpApi
+{
+    // GET {url}?account={account}&password={password}&something={something}
+    [HttpGet]
+    [Timeout(10 * 1000)] // 10s超时
+    Task<string> GetAboutAsync(
+        [Url] string url,
+        UserInfo user,
+        string something);
+}
+```
+
+> 请求之后输出窗口的调试内容
+```
+var userApi = HttpApiFactory.Create<IUserApi>();
+var about = await userApi
+    .GetAboutAsync("webapi/user/about", user, "somevalue");
+```
+
+```c#
+info: IUserApi.GetAboutAsync[0]
+      [REQUEST] 2018-10-08 23:55:25.775
+      GET /webapi/user/about?Account=laojiu&password=123456&BirthDay=2018-01-01&Gender=1&something=somevalue HTTP/1.1
+      Host: localhost:9999
+
+      [RESPONSE] 2018-10-08 23:55:27.047
+      This is from NetworkSocket.Http
+
+      [TIMESPAN] 00:00:01.2722715
+```
+
+
+### 1.3 自定义过滤器
 ```c#
 [SignFilter]
 public interface IUserApi : IHttpApi
