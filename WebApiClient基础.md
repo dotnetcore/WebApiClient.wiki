@@ -1,5 +1,3 @@
-> 本章节为了方便读者的理解，相关例子将使用HttpApiClient静态类来创建http接口的代理类，但在生产环境中，使用HttpApiFactory静态来创建http接口的代理类更合理，也是非常有必要的。
-
 ## 1. GET/HEAD请求
 ### 1.1 Get请求简单例子
 ```c#
@@ -10,9 +8,10 @@ public interface IMyWebApi : IHttpApi
     ITask<HttpResponseMessage> GetUserByAccountAsync(string account);
 }
 
-var client = HttpApiClient.Create<IMyWebApi>();
-var response = await client.GetUserByAccountAsync("laojiu");
+var api = HttpApi.Create<IMyWebApi>();
+var response = await api.GetUserByAccountAsync("laojiu");
 ```
+
 
 ### 1.2 使用[HttpHost]特性
 ```c#
@@ -244,8 +243,8 @@ public interface IMyWebApi : IHttpApi
 var doc = new JsonPatchDocument<UserInfo>();
 doc.Replace(item => item.Account, "laojiu");
 doc.Replace(item => item.Email, "laojiu@qq.com");
-var client = HttpApiClient.Create<IMyWebApi>();
-await client.PatchAsync("id001", doc);
+var api = HttpApi.Create<IMyWebApi>();
+await api.PatchAsync("id001", doc);
 ```
 
 #### 4.2  `Asp.net 服务端例子`
