@@ -23,15 +23,16 @@ public interface IUserApi : IHttpApi
 > 配置统一日志工厂
 
 ```c#
-HttpApiFactory.Add<IUserApi>().ConfigureHttpApiConfig(c =>
+var logging = new LoggerFactory().AddConsole();
+HttpApi.Register<IUserApi>().ConfigureHttpApiConfig(c =>
 {
-    c.LoggerFactory = new LoggerFactory().AddConsole();
+    c.LoggerFactory = logging;
 });
 ```
 
 > 请求之后输出请求信息
 ```
-var userApi = HttpApiFactory.Create<IUserApi>();
+var userApi = HttpApi.Resolve<IUserApi>();
 var about = await userApi
     .GetAboutAsync("webapi/user/about", user, "somevalue");
 ```
@@ -70,7 +71,7 @@ public interface IUserApi : IHttpApi
 
 > 请求之后输出窗口的调试内容
 ```
-var userApi = HttpApiFactory.Create<IUserApi>();
+var userApi = HttpApi.Resolve<IUserApi>();
 var about = await userApi
     .GetAboutAsync("webapi/user/about", user, "somevalue");
 ```
@@ -140,7 +141,7 @@ class MyGlobalFilter : IApiActionFilter
 
 > 添加到GlobalFilters
 ```c#
-HttpApiFactory.Add<IUserApi>().ConfigureHttpApiConfig(c =>
+HttpApi.Register<IUserApi>().ConfigureHttpApiConfig(c =>
 {               
     c.GlobalFilters.Add(new MyGlobalFilter()); 
 }); 
@@ -211,7 +212,7 @@ public class TokenFilter : AuthTokenFilter
 > 添加到GlobalFilters
 
 ```c#
-HttpApiFactory.Add<IUserApi>().ConfigureHttpApiConfig(c =>
+HttpApi.Register<IUserApi>().ConfigureHttpApiConfig(c =>
 {               
     var tokenFilter = new TokenFilter ("http://localhost/tokenEndpoint","client","secret");
     c.GlobalFilters.Add(tokenFilter);
