@@ -2,7 +2,7 @@
 > 过滤器的接口是IApiActionFilterAttribute，WebApiClient提供默认ApiActionFilterAttribute抽象基类，比从IApiActionFilterAttribute实现一个过滤器要简单得多。
 
 ### 1.1 TraceFilterAttribute
-这是一个用于调试追踪的过滤器，可以将请求与响应内容写入统一日志，统一日志工厂需要在HttpApiConfig的LoggerFactory配置。
+这是一个用于调试追踪的过滤器，可以将请求与响应内容写入指定输出目标，如果输出目标是LoggerFactory，需要在HttpApiConfig配置LoggerFactory的实例。
 
 > 接口或方法使用[TraceFilter]
 
@@ -49,54 +49,7 @@ info: IUserApi.GetAboutAsync[0]
       [TIMESPAN] 00:00:01.2722715
 ```
 
-
-### 1.2 DebugFilterAttribute
-这是一个用于调试的过滤器，可以将请求与响应内容写入System.Diagnostics.Debug.Listeners 集合中的跟踪侦听器。
-
-> 接口或方法使用[DebugFilter]
-
-```c#
-[DebugFilter] 
-public interface IUserApi : IHttpApi
-{
-    // GET {url}?account={account}&password={password}&something={something}
-    [HttpGet]
-    [Timeout(10 * 1000)] // 10s超时
-    Task<string> GetAboutAsync(
-        [Url] string url,
-        UserInfo user,
-        string something);
-}
-```
-
-> 请求之后输出窗口的调试内容
-```
-var userApi = HttpApi.Resolve<IUserApi>();
-var about = await userApi
-    .GetAboutAsync("webapi/user/about", user, "somevalue");
-```
-
-```c#
-IUserApi.GetAboutAsync
-[REQUEST] 2019-03-26 13:14:25.784
-GET /webapi/user/about?Account=laojiu&password=123456&BirthDay=2018-01-01&Gender=1&something=somevalue HTTP/2.0
-Host: localhost:9999
-Accept: application/json; q=0.9,application/xml; q=0.8,application/bson; q=0.7,*/*; q=0.1
-
-
-[RESPONSE] 2019-03-26 13:14:25.983
-HTTP/1.1 200 OK
-Date: Tue, 26 Mar 2019 05:14:25 GMT
-Server: NetworkSocket
-Content-Type: text/html; charset=utf-8
-Content-Length: 31
-
-This is from NetworkSocket.Http
-[TIMESPAN] 00:00:00.2010115
-```
-
-
-### 1.3 自定义过滤器
+### 1.2 自定义过滤器
 ```c#
 [SignFilter]
 public interface IUserApi : IHttpApi
