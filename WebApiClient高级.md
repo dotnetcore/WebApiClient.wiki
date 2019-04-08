@@ -7,7 +7,7 @@
 > 接口或方法使用[TraceFilter]
 
 ```c#
-[TraceFilter] 
+[TraceFilter(OutputTarget.LoggerFactory)]
 public interface IUserApi : IHttpApi
 {
     // GET {url}?account={account}&password={password}&something={something}
