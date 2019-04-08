@@ -18,8 +18,7 @@ public interface IMyWebApi : IHttpApi
 ```c#
 var httpApiConfig = new HttpApiConfig
 {
-    HttpHost = new Uri("http://localhost:9999/"),
-    LoggerFactory = new LoggerFactory().AddConsole(),
+    HttpHost = new Uri("http://localhost:9999/")
 };
 this.myWebApi = HttpApi.Create<IMyWebApi>(httpApiConfig);
 
