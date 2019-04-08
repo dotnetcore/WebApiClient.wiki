@@ -84,9 +84,10 @@ class MyGlobalFilter : IApiActionFilter
 
 > 添加到GlobalFilters
 ```c#
+var myFilter = new MyGlobalFilter();
 HttpApi.Register<IUserApi>().ConfigureHttpApiConfig(c =>
 {               
-    c.GlobalFilters.Add(new MyGlobalFilter()); 
+    c.GlobalFilters.Add(myFilter); 
 }); 
 ```
 
@@ -155,9 +156,9 @@ public class TokenFilter : AuthTokenFilter
 > 添加到GlobalFilters
 
 ```c#
+var tokenFilter = new TokenFilter ("http://localhost/tokenEndpoint","client","secret");
 HttpApi.Register<IUserApi>().ConfigureHttpApiConfig(c =>
-{               
-    var tokenFilter = new TokenFilter ("http://localhost/tokenEndpoint","client","secret");
+{      
     c.GlobalFilters.Add(tokenFilter);
 }); 
 ```
