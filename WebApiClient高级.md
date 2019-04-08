@@ -2,12 +2,12 @@
 > 过滤器的接口是IApiActionFilterAttribute，WebApiClient提供默认ApiActionFilterAttribute抽象基类，比从IApiActionFilterAttribute实现一个过滤器要简单得多。
 
 ### 1.1 TraceFilterAttribute
-这是一个用于调试追踪的过滤器，可以将请求与响应内容写入指定输出目标，如果输出目标是LoggerFactory，需要在HttpApiConfig配置LoggerFactory的实例。
+这是一个用于调试追踪的过滤器，可以将请求与响应内容写入指定输出目标。如果输出目标是LoggerFactory，需要在HttpApiConfig配置LoggerFactory实例或ServiceProvider实例。
 
 > 接口或方法使用[TraceFilter]
 
 ```c#
-[TraceFilter(OutputTarget.LoggerFactory)]
+[TraceFilter(OutputTarget = OutputTarget.Console)] // 输出到控制台窗口
 public interface IUserApi : IHttpApi
 {
     // GET {url}?account={account}&password={password}&something={something}
@@ -18,17 +18,7 @@ public interface IUserApi : IHttpApi
         UserInfo user,
         string something);
 }
-```
-
-> 配置统一日志工厂
-
-```c#
-var logging = new LoggerFactory().AddConsole();
-HttpApi.Register<IUserApi>().ConfigureHttpApiConfig(c =>
-{
-    c.LoggerFactory = logging;
-});
-```
+``` 
 
 > 请求之后输出请求信息
 ```
@@ -38,15 +28,15 @@ var about = await userApi
 ```
 
 ```c#
-info: IUserApi.GetAboutAsync[0]
-      [REQUEST] 2018-10-08 23:55:25.775
-      GET /webapi/user/about?Account=laojiu&password=123456&BirthDay=2018-01-01&Gender=1&something=somevalue HTTP/1.1
-      Host: localhost:9999
+IUserApi.GetAboutAsync
+    [REQUEST] 2018-10-08 23:55:25.775
+    GET /webapi/user/about?Account=laojiu&password=123456&BirthDay=2018-01-01&Gender=1&something=somevalue HTTP/1.1
+    Host: localhost:9999
 
-      [RESPONSE] 2018-10-08 23:55:27.047
-      This is from NetworkSocket.Http
+    [RESPONSE] 2018-10-08 23:55:27.047
+    This is from NetworkSocket.Http
 
-      [TIMESPAN] 00:00:01.2722715
+    [TIMESPAN] 00:00:01.2722715
 ```
 
 ### 1.2 自定义过滤器
