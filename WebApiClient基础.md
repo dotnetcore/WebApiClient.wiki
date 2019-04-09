@@ -89,16 +89,16 @@ public interface IMyWebApi : IHttpApi
 ```c#
 public interface IMyWebApi : IHttpApi
 {
-    // GET {URL}
+    // GET {URI}
     [HttpGet]
-    ITask<string> GetUserByAccountAsync([Url] string url);
+    ITask<string> GetUserByAccountAsync([Uri] string url);
     
-    // GET {URL}?account=laojiu
+    // GET {URI}?account=laojiu
     [HttpGet]
-    ITask<string> GetUserByAccountAsync([Url] string url, string account);
+    ITask<string> GetUserByAccountAsync([Uri] string url, string account);
 }
 ```
-如果请求URL在运行时才确定，可以将请求URL作为一个参数，使用[Url]特性修饰这个参数并作为第一个参数。`注意：`**v0.2.4版本开始推荐使用UriAttribute**
+如果请求URI在运行时才确定，可以将请求URI作为一个参数，使用[Uri]特性修饰这个参数并作为第一个参数。
 
 
 ### 2.4 Query参数
@@ -162,7 +162,7 @@ ITask<UserInfo> AddUserWithJsonAsync([JsonContent] UserInfo user);
 
 // PUT webapi/user  
 // Body user的xml文本
-[HttpPut("/webapi/user")]
+[HttpPut("webapi/user")]
 ITask<UserInfo> UpdateUserWithXmlAsync([XmlContent] UserInfo user);
 ```
 
@@ -199,7 +199,7 @@ ITask<UserInfo> UpdateUserWithMulitpartAsync(
     [MulitpartContent] UserInfo user);
 
 // POST webapi/user  
-[HttpPost("/webapi/user")]
+[HttpPost("webapi/user")]
 ITask<UserInfo> UpdateUserWithMulitpartAsync(
     [MulitpartContent] UserInfo user, 
     [MulitpartText] string nickName,
