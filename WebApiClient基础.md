@@ -66,9 +66,9 @@ public interface IMyWebApi : IHttpApi
 ```
 CancellationToken.None表示永不取消；创建一个CancellationTokenSource，可以提供一个CancellationToken。
 
-## 2.请求URL
-### 2.1 URL的格式
-无论是GET还是POST等哪种http请求方法，都遵循如下的URL格式：
+## 2.请求URI
+### 2.1 URI的格式
+无论是GET还是POST等哪种http请求方法，都遵循如下的URI格式：
 <br/>**{Scheme}://{UserName}:{Password}@{Host}:{Port}{Path}{Query}{Fragment}**
 <br/>例如：http://account:password@www.baidu.com/path1/?p1=abc#tag
 
@@ -85,7 +85,7 @@ public interface IMyWebApi : IHttpApi
 某些接口方法将路径的一个分段语意化，比如`GET http://www.webapiclient.com/{account}`，这里不同的{account}代表不同账号下的个人信息，使用{参数名}声明路径，在请求前会自动从参数（或参数模型的同名属性）取值替换。
 
 
-### 2.3 动态URL
+### 2.3 动态URI
 ```c#
 public interface IMyWebApi : IHttpApi
 {
