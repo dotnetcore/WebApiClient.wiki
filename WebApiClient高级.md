@@ -213,7 +213,7 @@ catch (HttpStatusFailureException ex)
     var error = ex.ReadAsAsync<ErrorModel>();
     ...
 }
-catch (HttpRequestException ex)
+catch (HttpApiException ex)
 {
     ...
 }
@@ -233,7 +233,7 @@ catch (HttpStatusFailureException ex)
     var error = ex.ReadAsAsync<ErrorModel>();
     ...
 }
-catch (HttpRequestException ex)
+catch (HttpApiException ex)
 {
     ...
 }
