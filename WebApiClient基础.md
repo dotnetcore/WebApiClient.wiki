@@ -146,13 +146,21 @@ ITask<UserInfo> GetUserAsync(
 ```
 对于没有任何特性修饰的每个参数，都默认被[PathQuery]修饰，表示做为请求路径或请求参数处理，[PathQuery]特性可以设置Encoding、IgnoreWhenNull和DateTimeFormat多个属性。
 
+#### 2.4.5 使用[Parameter(Kind.Query)]特性
+```c#
+// GET /webapi/user?account=laojiu&password=123456&role=admin
+[HttpGet("webapi/user")]
+ITask<UserInfo> GetUserAsync(
+    [Parameter(Kind.Query)]LoginInfo loginInfo,
+    [Parameter(Kind.Query)]string role);
+```
 
 
 ## 3.POST/PUT/DELETE请求
 
 ### 3.1 使用Json或Xml提交
-* 使用[XmlContent]修饰强类型模型参数，表示提交xml
-* 使用[JsonContent]修饰强类型模型参数，表示提交json
+* 使用[XmlContent]或[Parameter(Kind.XmlBody)]修饰强类型模型参数，表示提交xml
+* 使用[JsonContent]或[Parameter(Kind.JsonBody)]修饰强类型模型参数，表示提交json
 
 ```c#
 // POST webapi/user  
@@ -168,8 +176,8 @@ ITask<UserInfo> UpdateUserWithXmlAsync([XmlContent] UserInfo user);
 
 
 ### 3.2 使用x-www-form-urlencoded提交
-* 使用[FormContent]修饰强类型模型参数
-* 使用[FormField]修饰简单类型参数
+* 使用[FormContent]或[Parameter(Kind.Form)]修饰强类型模型参数
+* 使用[FormField]或[Parameter(Kind.Form)]修饰简单类型参数
 
 ```c#
 // POST webapi/user  
@@ -184,12 +192,21 @@ ITask<UserInfo> UpdateUserWithFormAsync(
 ITask<UserInfo> UpdateUserWithFormAsync(
     [FormContent] UserInfo user, 
     [FormField] string fieldX);
+    
+// POST webapi/user  
+// Body Account=laojiu&Password=123456&fieldX=xxx
+[HttpPost("webapi/user")]
+ITask<UserInfo> UpdateUserAsync(
+    [Parameter(Kind.Form)] UserInfo user, 
+    [Parameter(Kind.Form)] string fieldX);
 ```
 
 
+
+
 ### 3.3 使用multipart/form-data提交
-* 使用[MulitpartContent]修饰强类型模型参数
-* 使用[MulitpartText]修饰简单类型参数
+* 使用[MulitpartContent]或[Parameter(Kind.FormData)]修饰强类型模型参数
+* 使用[MulitpartText]或[Parameter(Kind.FormData)]修饰简单类型参数
 * 使用MulitpartFile类型作为提交的文件
 
 ```c#
@@ -203,6 +220,13 @@ ITask<UserInfo> UpdateUserWithMulitpartAsync(
 ITask<UserInfo> UpdateUserWithMulitpartAsync(
     [MulitpartContent] UserInfo user, 
     [MulitpartText] string nickName,
+    MulitpartFile file);
+
+// POST webapi/user  
+[HttpPost("webapi/user")]
+ITask<UserInfo> UpdateUserWithMulitpartAsync(
+    [Parameter(Kind.FormData)] UserInfo user, 
+    [Parameter(Kind.FormData)] string nickName,
     MulitpartFile file);
 ```
 
